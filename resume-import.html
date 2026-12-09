@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1428">
+  <meta name="description" content="Sube tu currículum (archivo o foto), rellena un borrador editable y guárdalo en tu dispositivo o en tu cuenta.">
+  <title>Importar currículum — JobFlow AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--red:#ff9999}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 18px 56px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.4rem)}h2{font-size:1.2rem}p{color:var(--muted)}a{color:#a7bcff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.notice{padding:12px;border-left:3px solid var(--blue);background:#0d1b34;border-radius:6px;color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:650}.field input,.field textarea,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:44px}.field textarea{min-height:110px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}button,.button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;margin:4px 6px 4px 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.secondary,.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status{min-height:1.5em;color:var(--green)}.error{color:var(--red)}.small{font-size:.9rem}.muted{color:var(--muted)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}:focus-visible{outline:3px solid var(--green);outline-offset:2px}.file-input{padding:18px;border:1px dashed #51698f;border-radius:12px;background:#0d1b34}.file-input input{max-width:100%} @media(max-width:520px){.wrap{padding:18px 12px}.panel{padding:15px}}
+  </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<main class="wrap">
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <p><a href="./">← JobFlow AI</a></p>
+  <h1 data-i18n="title">Importa tu currículum</h1>
+  <p data-i18n="intro">Sube un archivo o una foto de tu currículum para extraer información y rellenar un borrador que puedes revisar y corregir antes de guardarlo.</p>
+  <section class="panel">
+    <h2 data-i18n="step1">1. Selecciona tu archivo o foto</h2>
+    <p class="notice" data-i18n="privacy">Privacidad: el archivo o foto se procesa en tu navegador y no se envía a ningún servidor, salvo que tú elijas guardarlo en tu cuenta en el paso 4. Se admiten PDF, DOCX, TXT y fotos (JPG/PNG) de tu currículum impreso, máximo 10 MB. Desde tu teléfono puedes tomar la foto con la cámara o elegirla de tu galería. Las fotos y los PDF escaneados se leen con OCR en tu dispositivo; la primera vez puede tardar un poco mientras se descarga el lector.</p>
+    <div class="file-input"><label for="resume-file" data-i18n="file_label">Currículum: archivo o foto (PDF, DOCX, TXT, JPG o PNG)</label><input id="resume-file" type="file" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp"></div>
+    <button id="parse-btn" type="button" data-i18n="parse_btn">Leer y rellenar borrador</button>
+    <p id="parse-status" class="status" role="status" aria-live="polite"></p>
+    <details><summary data-i18n="raw_summary">Texto extraído (opcional, editable)</summary><div class="field"><label for="raw-text" data-i18n="raw_label">Revisa o pega el texto de tu currículum aquí</label><textarea id="raw-text" maxlength="200000" data-i18n-placeholder="raw_ph" placeholder="El texto extraído aparecerá aquí. También puedes pegar texto directamente y pulsar Rellenar desde el texto."></textarea></div><button id="parse-text-btn" class="secondary" type="button" data-i18n="parse_text_btn">Rellenar desde el texto</button></details>
+  </section>
+  <form id="resume-form">
+    <section class="panel">
+      <h2 data-i18n="step2">2. Revisa tu información personal</h2>
+      <div class="grid">
+        <div class="field"><label for="name" data-i18n="f_name">Nombre completo</label><input id="name" maxlength="160" autocomplete="name"></div>
+        <div class="field"><label for="email" data-i18n="f_email">Correo</label><input id="email" type="email" maxlength="200" autocomplete="email"></div>
+        <div class="field"><label for="phone" data-i18n="f_phone">Teléfono</label><input id="phone" maxlength="80" autocomplete="tel"></div>
+        <div class="field"><label for="city" data-i18n="f_city">Ciudad / ubicación</label><input id="city" maxlength="160" autocomplete="address-level2"></div>
+        <div class="field"><label for="title" data-i18n="f_title">Puesto profesional</label><input id="title" maxlength="160"></div>
+        <div class="field"><label for="language" data-i18n="f_languages">Idiomas</label><input id="language" maxlength="300" data-i18n-placeholder="f_languages_ph" placeholder="Español, inglés"></div>
+      </div>
+      <div class="field"><label for="summary" data-i18n="f_summary">Resumen profesional</label><textarea id="summary" maxlength="5000"></textarea></div>
+      <div class="field"><label for="skills" data-i18n="f_skills">Habilidades (separadas por comas)</label><textarea id="skills" maxlength="5000"></textarea></div>
+    </section>
+    <section class="panel"><h2 data-i18n="experience">Experiencia laboral</h2><p class="muted small" data-i18n="experience_note">La extracción automática es orientativa. Verifica cargos, empresas, fechas y logros.</p><div id="jobs"></div><button class="secondary" id="add-job" type="button" data-i18n="add_job">+ Agregar experiencia</button></section>
+    <section class="panel"><h2 data-i18n="education">Educación</h2><div id="education"></div><button class="secondary" id="add-education" type="button" data-i18n="add_education">+ Agregar educación</button></section>
+    <section class="panel"><h2 data-i18n="step3">3. Guarda y abre tu currículum</h2><p class="notice" data-i18n="step3_note">Al guardar aquí, se conserva en este navegador con la misma estructura que CV Studio. Después puedes abrirlo y pulsar “Cargar información guardada”. Si quieres conservarlo también en tu cuenta, usa el paso 4.</p><div class="row"><button type="submit" data-i18n="save_local">Guardar borrador en este dispositivo</button><button class="secondary" id="download-backup" type="button" data-i18n="download_backup">Descargar respaldo compatible</button><a class="button secondary" href="./cv-studio.html" data-i18n="open_studio">Abrir CV Studio</a><a class="button secondary" href="./account.html" data-i18n="open_account">Abrir cuenta</a></div><p id="save-status" class="status" role="status" aria-live="polite"></p></section>
+  </form>
+  <section class="panel" id="account-panel">
+    <h2 data-i18n="step4">4. Guarda tu currículum en tu cuenta</h2>
+    <p class="notice" data-i18n="step4_note">Opcional: si iniciaste sesión, puedes subir el archivo o foto original a tu carpeta privada y guardar el borrador en tu cuenta para abrirlo desde otro dispositivo. Solo tú puedes ver tus archivos.</p>
+    <p id="account-status" class="status" role="status" aria-live="polite" data-i18n="checking_session">Comprobando tu sesión…</p>
+    <div class="row"><button id="cloud-save" type="button" disabled data-i18n="save_cloud">Guardar en mi cuenta</button><a class="button secondary" href="./account.html" data-i18n="open_account">Abrir cuenta</a></div>
+    <div id="cloud-files"></div>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const I18N = {
+    es: { title:'Importa tu currículum', intro:'Sube un archivo o una foto de tu currículum para extraer información y rellenar un borrador que puedes revisar y corregir antes de guardarlo.',
+      step1:'1. Selecciona tu archivo o foto',
+      privacy:'Privacidad: el archivo o foto se procesa en tu navegador y no se envía a ningún servidor, salvo que tú elijas guardarlo en tu cuenta en el paso 4. Se admiten PDF, DOCX, TXT y fotos (JPG/PNG) de tu currículum impreso, máximo 10 MB. Desde tu teléfono puedes tomar la foto con la cámara o elegirla de tu galería. Las fotos y los PDF escaneados se leen con OCR en tu dispositivo; la primera vez puede tardar un poco mientras se descarga el lector.',
+      file_label:'Currículum: archivo o foto (PDF, DOCX, TXT, JPG o PNG)', parse_btn:'Leer y rellenar borrador',
+      raw_summary:'Texto extraído (opcional, editable)', raw_label:'Revisa o pega el texto de tu currículum aquí',
+      raw_ph:'El texto extraído aparecerá aquí. También puedes pegar texto directamente y pulsar Rellenar desde el texto.',
+      parse_text_btn:'Rellenar desde el texto', step2:'2. Revisa tu información personal',
+      f_name:'Nombre completo', f_email:'Correo', f_phone:'Teléfono', f_city:'Ciudad / ubicación', f_title:'Puesto profesional',
+      f_languages:'Idiomas', f_languages_ph:'Español, inglés', f_summary:'Resumen profesional', f_skills:'Habilidades (separadas por comas)',
+      experience:'Experiencia laboral', experience_note:'La extracción automática es orientativa. Verifica cargos, empresas, fechas y logros.',
+      add_job:'+ Agregar experiencia', education:'Educación', add_education:'+ Agregar educación',
+      step3:'3. Guarda y abre tu currículum',
+      step3_note:'Al guardar aquí, se conserva en este navegador con la misma estructura que CV Studio. Después puedes abrirlo y pulsar “Cargar información guardada”. Si quieres conservarlo también en tu cuenta, usa el paso 4.',
+      save_local:'Guardar borrador en este dispositivo', download_backup:'Descargar respaldo compatible',
+      open_studio:'Abrir CV Studio', open_account:'Abrir cuenta',
+      step4:'4. Guarda tu currículum en tu cuenta',
+      step4_note:'Opcional: si iniciaste sesión, puedes subir el archivo o foto original a tu carpeta privada y guardar el borrador en tu cuenta para abrirlo desde otro dispositivo. Solo tú puedes ver tus archivos.',
+      checking_session:'Comprobando tu sesión…', save_cloud:'Guardar en mi cuenta',
+      j_company:'Empresa', j_position:'Puesto', j_dates:'Fechas', j_details:'Responsabilidades y logros', remove:'Quitar',
+      e_school:'Institución', e_degree:'Título o curso', e_year:'Año',
+      select_first:'Selecciona un archivo o foto primero.', too_big:'El archivo supera el límite de 10 MB.',
+      reading:'Leyendo tu currículum en este dispositivo…',
+      no_text:'No se pudo extraer texto legible. Si es una foto, prueba con una imagen más clara, derecha y con buena luz; o pega el texto manualmente.',
+      read_error:'No se pudo leer el archivo.', no_text_analyze:'No encontré texto para analizar.',
+      filled:'Borrador rellenado. Revisa y corrige todos los campos; el formato del CV puede afectar la extracción.',
+      load_reader_error:'No se pudo cargar el lector de documentos. Verifica tu conexión.',
+      ocr_downloading:'Descargando el lector de fotos (solo la primera vez)…',
+      ocr_error:'No se pudo iniciar el lector de fotos (OCR). Verifica tu conexión.',
+      ocr_photo:'Leyendo la foto de tu currículum', ocr_page:'Leyendo la página {n} de {total}',
+      pdf_error:'No se pudo iniciar el lector PDF.', docx_error:'No se pudo iniciar el lector DOCX.',
+      scanned_pdf:'Este PDF parece escaneado; lo leeré como imagen…',
+      bad_format:'Formato no admitido. Selecciona PDF, DOCX, TXT o una foto JPG/PNG.',
+      saved_local:'Borrador guardado en este navegador. Abre CV Studio y elige “Cargar información guardada”.',
+      save_local_error:'No se pudo guardar; el almacenamiento local puede estar lleno o desactivado.',
+      backup_downloaded:'Respaldo compatible descargado. Puedes importarlo en CV Studio.',
+      connected_as:'Conectado como {email}. Puedes guardar tu currículum en tu carpeta privada.',
+      not_logged:'No has iniciado sesión en este dispositivo. Abre tu cuenta, inicia sesión y vuelve aquí para guardar tu currículum en la nube. Mientras tanto, todo sigue funcionando local en este teléfono.',
+      files_title:'Archivos en tu cuenta', download:'Descargar', delete:'Borrar',
+      confirm_delete:'¿Borrar {name} de tu cuenta?', deleted:'Archivo borrado de tu cuenta.',
+      no_files:'Todavía no tienes archivos guardados en tu cuenta.', folder_error:'No se pudo leer tu carpeta privada.',
+      link_error:'No se pudo generar el enlace de descarga.', delete_error:'No se pudo borrar el archivo.',
+      login_first:'Inicia sesión primero en tu cuenta.', uploading:'Subiendo tu archivo a tu carpeta privada…',
+      saved_file:'archivo original guardado', saved_draft:'borrador guardado en tu cuenta',
+      done:'Listo: {parts}.', select_or_fill:'Selecciona un archivo o foto, o rellena el borrador primero.',
+      cloud_error:'No se pudo guardar en tu cuenta: {error}', your_account:'tu cuenta' },
+    en: { title:'Import your resume', intro:'Upload a file or a photo of your resume to extract its information and fill in a draft you can review and fix before saving.',
+      step1:'1. Select your file or photo',
+      privacy:'Privacy: the file or photo is processed in your browser and is not sent to any server, unless you choose to save it to your account in step 4. PDF, DOCX, TXT and photos (JPG/PNG) of your printed resume are supported, up to 10 MB. From your phone you can take the photo with the camera or pick it from your gallery. Photos and scanned PDFs are read with OCR on your device; the first time it may take a while while the reader downloads.',
+      file_label:'Resume: file or photo (PDF, DOCX, TXT, JPG or PNG)', parse_btn:'Read and fill draft',
+      raw_summary:'Extracted text (optional, editable)', raw_label:'Review or paste your resume text here',
+      raw_ph:'The extracted text will appear here. You can also paste text directly and tap Fill from text.',
+      parse_text_btn:'Fill from text', step2:'2. Review your personal information',
+      f_name:'Full name', f_email:'Email', f_phone:'Phone', f_city:'City / location', f_title:'Professional title',
+      f_languages:'Languages', f_languages_ph:'Spanish, English', f_summary:'Professional summary', f_skills:'Skills (comma separated)',
+      experience:'Work experience', experience_note:'Automatic extraction is approximate. Verify roles, companies, dates and achievements.',
+      add_job:'+ Add experience', education:'Education', add_education:'+ Add education',
+      step3:'3. Save and open your resume',
+      step3_note:'Saving here keeps it in this browser with the same structure as CV Studio. Then open it and tap “Load saved information”. To also keep it in your account, use step 4.',
+      save_local:'Save draft on this device', download_backup:'Download compatible backup',
+      open_studio:'Open CV Studio', open_account:'Open account',
+      step4:'4. Save your resume to your account',
+      step4_note:'Optional: if you are signed in, you can upload the original file or photo to your private folder and save the draft to your account to open it from another device. Only you can see your files.',
+      checking_session:'Checking your session…', save_cloud:'Save to my account',
+      j_company:'Company', j_position:'Role', j_dates:'Dates', j_details:'Responsibilities and achievements', remove:'Remove',
+      e_school:'Institution', e_degree:'Degree or course', e_year:'Year',
+      select_first:'Select a file or photo first.', too_big:'The file exceeds the 10 MB limit.',
+      reading:'Reading your resume on this device…',
+      no_text:'No readable text could be extracted. If it is a photo, try a clearer, straight image with good light; or paste the text manually.',
+      read_error:'Could not read the file.', no_text_analyze:'No text found to analyze.',
+      filled:'Draft filled. Review and fix every field; the resume format can affect extraction.',
+      load_reader_error:'Could not load the document reader. Check your connection.',
+      ocr_downloading:'Downloading the photo reader (first time only)…',
+      ocr_error:'Could not start the photo reader (OCR). Check your connection.',
+      ocr_photo:'Reading the photo of your resume', ocr_page:'Reading page {n} of {total}',
+      pdf_error:'Could not start the PDF reader.', docx_error:'Could not start the DOCX reader.',
+      scanned_pdf:'This PDF looks scanned; I will read it as an image…',
+      bad_format:'Unsupported format. Select PDF, DOCX, TXT or a JPG/PNG photo.',
+      saved_local:'Draft saved in this browser. Open CV Studio and choose “Load saved information”.',
+      save_local_error:'Could not save; local storage may be full or disabled.',
+      backup_downloaded:'Compatible backup downloaded. You can import it in CV Studio.',
+      connected_as:'Connected as {email}. You can save your resume to your private folder.',
+      not_logged:'You are not signed in on this device. Open your account, sign in, and come back here to save your resume to the cloud. Meanwhile, everything keeps working locally on this phone.',
+      files_title:'Files in your account', download:'Download', delete:'Delete',
+      confirm_delete:'Delete {name} from your account?', deleted:'File deleted from your account.',
+      no_files:'You have no files saved in your account yet.', folder_error:'Could not read your private folder.',
+      link_error:'Could not generate the download link.', delete_error:'Could not delete the file.',
+      login_first:'Sign in to your account first.', uploading:'Uploading your file to your private folder…',
+      saved_file:'original file saved', saved_draft:'draft saved to your account',
+      done:'Done: {parts}.', select_or_fill:'Select a file or photo, or fill in the draft first.',
+      cloud_error:'Could not save to your account: {error}', your_account:'your account' }
+  };
+  let uiLang = 'es';
+  const t = (k, vars) => { let s = (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k; if (vars) for (const [name, v] of Object.entries(vars)) s = s.replace('{'+name+'}', v); return s; };
+  function setUiLang(lang){
+    uiLang = I18N[lang] ? lang : 'es';
+    document.documentElement.lang = uiLang;
+    document.title = t('title') + ' — JobFlow AI';
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n-placeholder')]; if(v!==undefined) el.setAttribute('placeholder',v); });
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+    try{ localStorage.setItem('jobflow-lang', uiLang); }catch{}
+    if (document.getElementById('jobs')) fill(collect());
+  }
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+
+  const MAX_FILE_BYTES = 10 * 1024 * 1024;
+  const say = (id, message, error=false) => { $(id).textContent=message; $(id).classList.toggle('error',error); };
+  function addJob(data={}) { const wrap=document.createElement('div');wrap.className='entry';wrap.innerHTML='<div class="grid"><div class="field"><label>'+t('j_company')+'</label><input class="company" maxlength="200"></div><div class="field"><label>'+t('j_position')+'</label><input class="position" maxlength="200"></div><div class="field"><label>'+t('j_dates')+'</label><input class="dates" maxlength="100"></div></div><div class="field"><label>'+t('j_details')+'</label><textarea class="details" maxlength="5000"></textarea></div><button class="secondary remove" type="button">'+t('remove')+'</button>';wrap.querySelector('.company').value=data.company||'';wrap.querySelector('.position').value=data.position||'';wrap.querySelector('.dates').value=data.dates||'';wrap.querySelector('.details').value=data.details||'';wrap.querySelector('.remove').addEventListener('click',()=>wrap.remove());$('jobs').appendChild(wrap); }
+  function addEducation(data={}) { const wrap=document.createElement('div');wrap.className='entry';wrap.innerHTML='<div class="grid"><div class="field"><label>'+t('e_school')+'</label><input class="school" maxlength="200"></div><div class="field"><label>'+t('e_degree')+'</label><input class="degree" maxlength="200"></div><div class="field"><label>'+t('e_year')+'</label><input class="year" maxlength="40"></div></div><button class="secondary remove" type="button">'+t('remove')+'</button>';wrap.querySelector('.school').value=data.school||'';wrap.querySelector('.degree').value=data.degree||'';wrap.querySelector('.year').value=data.year||'';wrap.querySelector('.remove').addEventListener('click',()=>wrap.remove());$('education').appendChild(wrap); }
+  $('add-job').addEventListener('click',()=>addJob());$('add-education').addEventListener('click',()=>addEducation());
+  function collect(){return {name:$('name').value.trim(),email:$('email').value.trim(),phone:$('phone').value.trim(),city:$('city').value.trim(),title:$('title').value.trim(),summary:$('summary').value.trim(),skills:$('skills').value.trim(),language:$('language').value.trim(),style:'modern',jobs:[...$('jobs').querySelectorAll('.entry')].map(e=>({company:e.querySelector('.company').value.trim(),position:e.querySelector('.position').value.trim(),dates:e.querySelector('.dates').value.trim(),details:e.querySelector('.details').value.trim()})),education:[...$('education').querySelectorAll('.entry')].map(e=>({school:e.querySelector('.school').value.trim(),degree:e.querySelector('.degree').value.trim(),year:e.querySelector('.year').value.trim()}))};}
+  function fill(data){for(const key of ['name','email','phone','city','title','summary','skills','language'])$(key).value=data[key]||'';$('jobs').replaceChildren();$('education').replaceChildren();(data.jobs||[]).forEach(addJob);(data.education||[]).forEach(addEducation);if(!data.jobs?.length)addJob();if(!data.education?.length)addEducation();}
+  const sectionAliases={summary:['summary','professional summary','profile','professional profile','objective','resumen','perfil profesional','perfil','objetivo'],experience:['experience','work experience','employment','professional experience','experiencia','experiencia laboral','empleo','trayectoria'],education:['education','academic background','educación','educacion','formación','formacion','estudios'],skills:['skills','core competencies','technical skills','competencies','habilidades','competencias','aptitudes'],languages:['languages','idiomas']};
+  function heading(line){const normalized=line.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[:|]/g,'').trim();for(const [key,aliases] of Object.entries(sectionAliases))if(aliases.includes(normalized))return key;return null;}
+  function sectionText(lines,key){const start=lines.findIndex(line=>heading(line)===key);if(start<0)return '';let end=lines.length;for(let i=start+1;i<lines.length;i++)if(heading(lines[i])){end=i;break;}return lines.slice(start+1,end).join('\n').trim();}
+  function parseText(text){const lines=text.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean);const all=lines.join('\n');const email=(all.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||'';const phone=(all.match(/(?:\+?\d[\d\s().-]{7,}\d)/)||[])[0]||'';const nameLine=lines.find(line=>line.length<70&&!/@/.test(line)&&!/^https?:/i.test(line)&&!/^\+?[\d\s().-]{8,}$/.test(line)&&!heading(line))||'';const summary=sectionText(lines,'summary');const skillText=sectionText(lines,'skills');const languages=sectionText(lines,'languages');
+    const expText=sectionText(lines,'experience');const jobs=[];if(expText){const groups=expText.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);for(const group of groups.slice(0,20)){const part=group.split('\n').filter(Boolean);if(!part.length)continue;const datePattern=/(?:19|20)\d{2}\s*(?:-|–|—|a|to|hasta)\s*(?:(?:19|20)\d{2}|present|current|actualidad|presente)/i;const dateLine=part.find(x=>datePattern.test(x))||'';const dates=(dateLine.match(datePattern)||[])[0]||'';const headline=part.find(x=>x!==dateLine)||part[0];let position=headline,company='';const split=headline.split(/\s(?:\||•| at | en )\s?/i);if(split.length>1){position=split[0].trim();company=split.slice(1).join(' ').trim();}const details=part.filter(x=>x!==dateLine&&x!==headline).join('\n');jobs.push({position,company,dates,details});}}
+    const eduText=sectionText(lines,'education');const education=[];if(eduText){for(const group of eduText.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).slice(0,20)){const part=group.split('\n').filter(Boolean);const year=(group.match(/\b(?:19|20)\d{2}\b/)||[])[0]||'';education.push({degree:part[0]||'',school:part[1]||'',year});}}
+    const beforeSections=lines.slice(0,Math.min(...lines.map((l,i)=>heading(l)?i:lines.length)));const location=beforeSections.find(l=>/,/.test(l)&&l.length<100&&!/@/.test(l)&&!/^\+?[\d\s().-]{8,}$/.test(l))||'';const title=beforeSections.find(l=>l!==nameLine&&l!==location&&l!==email&&l!==phone&&l.length<100&&!/https?:\/\//i.test(l))||'';
+    let finalSummary=summary;
+    if(!finalSummary&&jobs.length){const j=jobs[0];const bits=[];if(j.position)bits.push(j.position+(j.company?' en '+j.company:''));const resp=(j.details||'').split('\n').map(s=>s.replace(/^[•\-\s]+/,'').trim()).filter(Boolean).slice(0,2);bits.push(...resp);finalSummary=bits.join('. ').slice(0,600);}
+    const finalTitle=title||(jobs[0]&&jobs[0].position)||'';
+    return {name:nameLine,email,phone,city:location,title:finalTitle,summary:finalSummary,skills:skillText.replace(/\n/g,', '),language:languages.replace(/\n/g,', '),jobs,education};}
+  async function loadScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error(t('load_reader_error')));document.head.appendChild(script);});}
+  async function ocrImage(source,label){
+    if(!window.Tesseract){say('parse-status',t('ocr_downloading'));await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');}
+    if(!window.Tesseract)throw new Error(t('ocr_error'));
+    const {data}=await window.Tesseract.recognize(source,'spa+eng',{logger:m=>{if(m.status==='recognizing text')say('parse-status',(label||'Leyendo la foto')+'… '+Math.round(m.progress*100)+'%');}});
+    return data.text||'';
+  }
+  async function extract(file){
+    const ext=file.name.toLowerCase().split('.').pop();
+    if(ext==='txt')return file.text();
+    if(['jpg','jpeg','png','webp'].includes(ext)||(file.type||'').startsWith('image/'))return ocrImage(file,t('ocr_photo'));
+    if(ext==='pdf'){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      if(!window.pdfjsLib)throw new Error(t('pdf_error'));
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+      let out='';
+      for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();let lastY=null;for(const item of content.items){const y=item.transform?Math.round(item.transform[5]):null;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>2)out+='\n';out+=item.str+' ';if(y!==null)lastY=y;}out+='\n';}
+      if(out.trim().length>=40)return out;
+      // PDF escaneado: renderiza las primeras páginas y léelas con OCR.
+      say('parse-status',t('scanned_pdf'));
+      let ocr='';
+      const pages=Math.min(pdf.numPages,3);
+      for(let n=1;n<=pages;n++){
+        const page=await pdf.getPage(n);
+        const viewport=page.getViewport({scale:2});
+        const canvas=document.createElement('canvas');
+        canvas.width=viewport.width;canvas.height=viewport.height;
+        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+        ocr+=await ocrImage(canvas,t('ocr_page',{n:n,total:pages}))+'\n';
+      }
+      return ocr;
+    }
+    if(ext==='docx'){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js');
+      if(!window.mammoth)throw new Error(t('docx_error'));
+      const result=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+      return result.value;
+    }
+    throw new Error(t('bad_format'));
+  }
+  async function parseCurrentText(){const text=$('raw-text').value;if(!text.trim()){say('parse-status',t('no_text_analyze'),true);return;}const parsed=parseText(text);const current=collect();for(const k of ['name','email','phone','city','title','summary','skills','language'])if(current[k])parsed[k]=current[k];if(current.jobs.some(j=>j.company||j.position||j.details))parsed.jobs=current.jobs;if(current.education.some(e=>e.school||e.degree))parsed.education=current.education;fill(parsed);say('parse-status',t('filled'));const nameField=$('name');if(nameField){nameField.scrollIntoView({behavior:'smooth',block:'center'});}}
+  async function runParse(){const file=$('resume-file').files?.[0];if(!file){say('parse-status',t('select_first'),true);return;}if(file.size>MAX_FILE_BYTES){say('parse-status',t('too_big'),true);return;}const btn=$('parse-btn');btn.disabled=true;try{say('parse-status',t('reading'));const text=await extract(file);if(!text.trim()){say('parse-status',t('no_text'),true);return;}$('raw-text').value=text.slice(0,200000);await parseCurrentText();}catch(e){say('parse-status',e.message||t('read_error'),true);}finally{btn.disabled=false;}}
+  $('parse-btn').addEventListener('click',runParse);
+  $('resume-file').addEventListener('change',()=>{if($('resume-file').files?.length)runParse();});
+  $('parse-text-btn').addEventListener('click',parseCurrentText);
+  $('resume-form').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('jobflow_cv',JSON.stringify(collect()));say('save-status',t('saved_local'));}catch{say('save-status',t('save_local_error'),true);}});
+  $('download-backup').addEventListener('click',()=>{const backup={app:'jobflow-ai-cv',version:1,exportedAt:new Date().toISOString(),data:collect()};const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='jobflow-cv-respaldo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('save-status',t('backup_downloaded'));});
+  // --- Cuenta (Supabase): subida opcional del archivo original y del borrador ---
+  let sb=null,sbUser=null;
+  function sanitizeName(name){return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-80)||'curriculo';}
+  async function initAccount(){
+    try{
+      const config=JSON.parse(localStorage.getItem('jobflow_supabase_config_v1')||'null');
+      if(!config?.url||!config?.key)throw new Error('sin configuración');
+      if(!window.supabase?.createClient)throw new Error('sin cliente');
+      sb=window.supabase.createClient(config.url,config.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      const {data}=await sb.auth.getSession();
+      sbUser=data.session?.user||null;
+    }catch{sb=null;sbUser=null;}
+    renderAccount();
+  }
+  function renderAccount(){
+    $('account-status').removeAttribute('data-i18n');
+    if(sbUser){
+      say('account-status',t('connected_as',{email:sbUser.email||sbUser.phone||t('your_account')}));
+      $('cloud-save').disabled=false;
+      listCloudFiles();
+    }else{
+      say('account-status',t('not_logged'));
+      $('cloud-save').disabled=true;
+      $('cloud-files').replaceChildren();
+    }
+  }
+  async function listCloudFiles(){
+    if(!sb||!sbUser)return;
+    const box=$('cloud-files');box.replaceChildren();
+    const {data,error}=await sb.storage.from('documents').list(sbUser.id+'/resume',{limit:50,sortBy:{column:'created_at',order:'desc'}});
+    const files=(data||[]).filter(f=>f.name&&f.name!=='.emptyFolderPlaceholder');
+    if(error||!files.length){
+      const p=document.createElement('p');p.className='muted small';
+      p.textContent=error?t('folder_error'):t('no_files');
+      box.appendChild(p);return;
+    }
+    const h=document.createElement('h3');h.textContent=t('files_title');box.appendChild(h);
+    for(const f of files){
+      const path=sbUser.id+'/resume/'+f.name;
+      const row=document.createElement('div');row.className='row entry';
+      const label=document.createElement('span');label.textContent=f.name.replace(/^\d+-/,'');
+      const dl=document.createElement('button');dl.type='button';dl.className='secondary';dl.textContent=t('download');
+      dl.addEventListener('click',async()=>{
+        const {data:s,error:e}=await sb.storage.from('documents').createSignedUrl(path,120);
+        if(e||!s?.signedUrl){say('account-status',t('link_error'),true);return;}
+        window.open(s.signedUrl,'_blank','noopener');
+      });
+      const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('delete');
+      del.addEventListener('click',async()=>{
+        if(!confirm(t('confirm_delete',{name:label.textContent})))return;
+        const {error:e}=await sb.storage.from('documents').remove([path]);
+        if(e){say('account-status',t('delete_error'),true);return;}
+        say('account-status',t('deleted'));listCloudFiles();
+      });
+      row.append(label,dl,del);box.appendChild(row);
+    }
+  }
+  $('cloud-save').addEventListener('click',async()=>{
+    if(!sb||!sbUser){say('account-status',t('login_first'),true);return;}
+    const btn=$('cloud-save');btn.disabled=true;
+    const done=[];
+    try{
+      const file=$('resume-file').files?.[0];
+      if(file){
+        if(file.size>MAX_FILE_BYTES)throw new Error(t('too_big'));
+        say('account-status',t('uploading'));
+        const path=sbUser.id+'/resume/'+Date.now()+'-'+sanitizeName(file.name);
+        const {error}=await sb.storage.from('documents').upload(path,file,{contentType:file.type||undefined,upsert:false});
+        if(error)throw error;
+        done.push(t('saved_file'));
+      }
+      const draft=collect();
+      if(draft.name||draft.email||draft.summary||draft.jobs.some(j=>j.company||j.position)){
+        const {error}=await sb.from('cv_backups').upsert({user_id:sbUser.id,title:'Currículum importado',content:draft,updated_at:new Date().toISOString()},{onConflict:'user_id,title'});
+        if(error)throw error;
+        done.push(t('saved_draft'));
+      }
+      if(!done.length)say('account-status',t('select_or_fill'),true);
+      else{say('account-status',t('done',{parts:done.join(uiLang==='en'?' and ':' y ')}));listCloudFiles();}
+    }catch(e){say('account-status',t('cloud_error',{error:e.message||'error'}),true);}
+    btn.disabled=false;
+  });
+  setUiLang((()=>{ try{ return localStorage.getItem('jobflow-lang') || (navigator.language||'es').slice(0,2); }catch{ return 'es'; } })());
+  initAccount();
+  try{const saved=JSON.parse(localStorage.getItem('jobflow_cv')||'null');if(saved)fill(saved);else{addJob();addEducation();}}catch{addJob();addEducation();}
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

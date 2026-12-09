@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1428">
+  <meta name="description" content="Calculadora de pago y derechos laborales en California: salario mínimo, horas extra, descansos y qué hacer si no te pagan completo.">
+  <title>Calculadora de pago y derechos — JobFlow AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 56px}header{margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0}h2{font-size:1.25rem;margin:0 0 16px}p,li{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}label{display:block;font-weight:650;margin:14px 0 5px}input{width:100%;padding:10px 11px;border:1px solid #39527e;border-radius:9px;background:#0d1b34;color:var(--text);font:inherit}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:42px;cursor:pointer;margin:14px 6px 4px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}.warn{border-left-color:#ffb84d}.result{font-size:1.05rem}.result strong{color:var(--green)}.big{font-size:1.6rem;font-weight:800;color:var(--text)}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e;margin:0}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}}
+  </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<main class="wrap">
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <header><a href="./">← JobFlow AI</a><h1 data-i18n="title">💵 Calculadora de pago y derechos</h1><p data-i18n="intro">En California el salario mínimo es $16.90/hora en 2026. Las horas extra se pagan a tiempo y medio después de 8 horas en un día o 40 en la semana, y al doble después de 12 horas en un día. Calcula cuánto deberías ganar:</p></header>
+
+  <section class="panel">
+    <div class="grid">
+      <div><label for="wage" data-i18n="wage">Tu pago por hora ($)</label><input id="wage" type="number" min="0" step="0.01" inputmode="decimal" value="16.90"></div>
+      <div><label for="hours-day" data-i18n="hours_day">Horas por día</label><input id="hours-day" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="10"></div>
+      <div><label for="days-week" data-i18n="days_week">Días por semana</label><input id="days-week" type="number" min="0" max="7" step="1" inputmode="numeric" value="5"></div>
+      <div><label for="consecutive-days" data-i18n="consecutive_days">¿Cuántos días seguidos trabajaste en esta semana laboral?</label><input id="consecutive-days" type="number" min="0" max="7" step="1" inputmode="numeric" value="5"></div>
+      <div><label for="missed-meals" data-i18n="missed_meals">Días sin comida de 30 min</label><input id="missed-meals" type="number" min="0" max="7" step="1" inputmode="numeric" value="0"></div>
+      <div><label for="missed-rests" data-i18n="missed_rests">Días sin descansos de 10 min</label><input id="missed-rests" type="number" min="0" max="7" step="1" inputmode="numeric" value="0"></div>
+    </div>
+    <button type="button" id="calc" data-i18n="calc">Calcular mi pago</button>
+    <div id="result" class="result" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="rights_title">Tus derechos en California</h2>
+    <ul>
+      <li data-i18n="r1">Salario mínimo $16.90/hora (2026), igual para medio tiempo y tiempo completo. Algunas ciudades pagan más: te toca el más alto.</li>
+      <li data-i18n="r2">Horas extra: tiempo y medio después de 8 horas en un día o 40 en la semana; doble después de 12 horas en un día.</li>
+      <li data-i18n="r3">Descansos: 10 minutos pagados por cada 4 horas y 30 minutos de comida si trabajas más de 5 horas. Si no te los dan, te deben 1 hora extra de pago por cada día.</li>
+      <li data-i18n="r4">Días de enfermedad pagados: 1 hora por cada 30 trabajadas, hasta 40 horas o 5 días al año.</li>
+      <li data-i18n="r5">Estos derechos aplican sin importar tu estatus migratorio.</li>
+      <li data-i18n="r6">Si no te pagan completo, puedes reclamar gratis ante el Comisionado Laboral de California. Por lo general tienes hasta 3 años para reclamar salarios.</li>
+    </ul>
+    <p class="notice" data-i18n="exceptions">Ojo: hay excepciones (empleados exentos, horarios alternativos 4/10 votados, convenios colectivos, algunas ocupaciones de salud y cuidado personal, pago por pieza). Esta calculadora da un estimado general, no una cantidad definitiva.</p>
+    <p><span data-i18n="sources">Fuentes oficiales:</span>
+      <a href="https://www.dir.ca.gov/dlse/Overtime-for-Agricultural-Workers-FAQ.html" target="_blank" rel="noopener noreferrer">DIR — Horas extra en el campo</a> ·
+      <a href="https://www.dir.ca.gov/LETF/english_worker_mobile.pdf" target="_blank" rel="noopener noreferrer">DIR — Derechos de los trabajadores</a></p>
+    <p class="notice warn" data-i18n="disclaimer">Esto es información general, no asesoría legal. Guarda tus talones de cheque y anota tus horas: son tu mejor prueba.</p>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const I18N = {
+    es: { title:'💵 Calculadora de pago y derechos',
+      intro:'En California el salario mínimo es $16.90/hora en 2026. Las horas extra se pagan a tiempo y medio después de 8 horas en un día o 40 en la semana, y al doble después de 12 horas en un día. Calcula cuánto deberías ganar:',
+      wage:'Tu pago por hora ($)', hours_day:'Horas por día', days_week:'Días por semana', consecutive_days:'¿Cuántos días seguidos trabajaste en esta semana laboral?',
+      missed_meals:'Días sin comida de 30 min', missed_rests:'Días sin descansos de 10 min', calc:'Calcular mi pago',
+      should:'Deberías ganar por semana:', regular:'Horas regulares', overtime:'Horas extra (tiempo y medio)',
+      double:'Horas dobles', breaks:'Pago por descansos no dados', straight:'Si te pagan todo a tarifa normal, recibirías',
+      owed:'Te estarían debiendo', per_week:'por semana', below_min:'⚠️ Tu pago está debajo del salario mínimo de California ($16.90). Eso no es legal para la mayoría de los trabajos.',
+      rights_title:'Tus derechos en California',
+      r1:'Salario mínimo $16.90/hora (2026), igual para medio tiempo y tiempo completo. Algunas ciudades pagan más: te toca el más alto.',
+      r2:'Horas extra: tiempo y medio después de 8 horas en un día o 40 en la semana y las primeras 8 del séptimo día seguido; doble después de 12 horas en un día y después de 8 en el séptimo día. En el campo rige la misma regla 8/40 desde 2025 para todos los tamaños de patrón.',
+      r3:'Descansos: 10 minutos pagados por cada 4 horas y 30 minutos de comida si trabajas más de 5 horas (segunda comida si pasas de 10). Si no te dan la comida o los descansos, te deben 1 hora extra de pago por cada tipo y por día (hasta 2 horas al día).',
+      r4:'Días de enfermedad pagados: 1 hora por cada 30 trabajadas, hasta 40 horas o 5 días al año.',
+      r5:'Estos derechos aplican sin importar tu estatus migratorio.',
+      r6:'Si no te pagan completo, puedes reclamar gratis ante el Comisionado Laboral de California. Por lo general tienes hasta 3 años para reclamar salarios.',
+      exceptions:'Ojo: hay excepciones (empleados exentos, horarios alternativos 4/10 votados, convenios colectivos, algunas ocupaciones de salud y cuidado personal, pago por pieza). Esta calculadora da un estimado general, no una cantidad definitiva.',
+      sources:'Fuentes oficiales:',
+      disclaimer:'Esto es información general, no asesoría legal. Guarda tus talones de cheque y anota tus horas: son tu mejor prueba.' },
+    en: { title:'💵 Pay & rights calculator',
+      intro:'In California the minimum wage is $16.90/hour in 2026. Overtime pays time-and-a-half after 8 hours in a day or 40 in a week, and double after 12 hours in a day. Calculate what you should earn:',
+      wage:'Your hourly pay ($)', hours_day:'Hours per day', days_week:'Days per week', consecutive_days:'How many days in a row did you work this workweek?',
+      missed_meals:'Days without a 30-min meal break', missed_rests:'Days without 10-min rest breaks', calc:'Calculate my pay',
+      should:'You should earn per week:', regular:'Regular hours', overtime:'Overtime (time-and-a-half)',
+      double:'Double-time hours', breaks:'Pay for missed breaks', straight:'If everything were paid at straight rate, you would get',
+      owed:'You would be owed', per_week:'per week', below_min:'⚠️ Your pay is below California minimum wage ($16.90). That is not legal for most jobs.',
+      rights_title:'Your rights in California',
+      r1:'Minimum wage $16.90/hour (2026), same for part-time and full-time. Some cities pay more: you get the higher one.',
+      r2:'Overtime: time-and-a-half after 8 hours in a day or 40 in a week and the first 8 on the seventh consecutive day; double after 12 hours in a day and after 8 on the seventh day. Farm work follows the same 8/40 rule since 2025 for all employer sizes.',
+      r3:'Breaks: a paid 10-minute rest for every 4 hours and a 30-minute meal break if you work over 5 hours (a second meal over 10). If meal or rest breaks are not provided, you are owed 1 extra hour of pay for each type per day (up to 2 hours a day).',
+      r4:'Paid sick days: 1 hour for every 30 worked, up to 40 hours or 5 days a year.',
+      r5:'These rights apply regardless of immigration status.',
+      r6:'If you are not paid in full, you can file a free claim with the California Labor Commissioner. You generally have up to 3 years to claim wages.',
+      exceptions:'Note: exceptions exist (exempt employees, voted 4/10 alternative schedules, collective bargaining agreements, some health and personal-care occupations, piece-rate pay). This calculator gives a general estimate, not a definitive amount.',
+      sources:'Official sources:',
+      disclaimer:'This is general information, not legal advice. Keep your pay stubs and write down your hours: they are your best proof.' }
+  };
+  let uiLang = 'es';
+  try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
+  const t = k => (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k;
+  const money = n => '$' + n.toLocaleString(uiLang === 'en' ? 'en-US' : 'es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function calculate(){
+    const wage = Math.max(0, parseFloat($('wage').value) || 0);
+    const hoursDay = Math.min(24, Math.max(0, parseFloat($('hours-day').value) || 0));
+    const days = Math.min(7, Math.max(0, parseFloat($('days-week').value) || 0));
+    const consecutive = Math.min(7, Math.max(0, Math.floor(parseFloat($('consecutive-days').value) || 0)));
+    // Incumplidos nunca pueden superar los días efectivamente trabajados.
+    const missedMeals = Math.min(days, Math.max(0, Math.floor(parseFloat($('missed-meals').value) || 0)));
+    const missedRests = Math.min(days, Math.max(0, Math.floor(parseFloat($('missed-rests').value) || 0)));
+    const missed = missedMeals + missedRests;
+    const regPerDay = Math.min(hoursDay, 8);
+    const otPerDay = Math.max(0, Math.min(hoursDay, 12) - 8);
+    const dblPerDay = Math.max(0, hoursDay - 12);
+    // Solo hay séptimo día si fueron 7 días CONSECUTIVOS en la misma semana laboral.
+    const hasSeventh = consecutive >= 7 && days >= 7;
+    const normalDays = hasSeventh ? 6 : days;
+    let reg = regPerDay * normalDays, ot = otPerDay * normalDays, dbl = dblPerDay * normalDays;
+    if (hasSeventh) { // séptimo día consecutivo: primeras 8 a tiempo y medio, resto doble
+      ot += Math.min(hoursDay, 8);
+      dbl += Math.max(0, hoursDay - 8);
+    }
+    // Horas extra semanales: regulares arriba de 40 pasan a tiempo y medio
+    if (reg > 40) { ot += reg - 40; reg = 40; }
+    const breakPay = missed * wage;
+    const total = reg * wage + ot * wage * 1.5 + dbl * wage * 2 + breakPay;
+    const straight = hoursDay * days * wage;
+    const diff = total - straight;
+    let html = '<p>' + t('should') + '</p><p class="big">' + money(total) + '</p><ul>'
+      + '<li>' + t('regular') + ': ' + reg.toFixed(1) + ' h × ' + money(wage) + ' = <strong>' + money(reg * wage) + '</strong></li>';
+    if (ot > 0) html += '<li>' + t('overtime') + ': ' + ot.toFixed(1) + ' h × ' + money(wage * 1.5) + ' = <strong>' + money(ot * wage * 1.5) + '</strong></li>';
+    if (dbl > 0) html += '<li>' + t('double') + ': ' + dbl.toFixed(1) + ' h × ' + money(wage * 2) + ' = <strong>' + money(dbl * wage * 2) + '</strong></li>';
+    if (breakPay > 0) html += '<li>' + t('breaks') + ': <strong>' + money(breakPay) + '</strong></li>';
+    html += '</ul>';
+    if (diff > 0.005) html += '<p class="notice warn">' + t('straight') + ' ' + money(straight) + '. <strong>' + t('owed') + ' ' + money(diff) + ' ' + t('per_week') + '.</strong></p>';
+    if (wage > 0 && wage < 16.90) html += '<p class="notice warn">' + t('below_min') + '</p>';
+    $('result').innerHTML = html;
+  }
+  function setUiLang(lang){
+    uiLang = I18N[lang] ? lang : 'es';
+    document.documentElement.lang = uiLang;
+    try { localStorage.setItem('jobflow-lang', uiLang); } catch {}
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+    calculate();
+  }
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+  $('calc').addEventListener('click', calculate);
+  ['wage','hours-day','days-week','consecutive-days','missed-meals','missed-rests'].forEach(id=>$(id).addEventListener('input', calculate));
+  setUiLang(uiLang);
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

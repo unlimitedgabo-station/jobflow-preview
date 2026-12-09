@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1428">
+  <meta name="description" content="Perfil laboral compartible de JobFlow AI con código QR.">
+  <title>Mi perfil laboral — JobFlow AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0}h2{font-size:1.25rem;margin:0 0 16px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:42px;cursor:pointer;margin:4px 6px 4px 0}button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.button{display:inline-flex;align-items:center;font-weight:650;color:#061326;background:var(--green);border-radius:9px;padding:10px 14px;min-height:42px;text-decoration:none;margin:4px 6px 4px 0}.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}.status{min-height:1.5em;color:var(--green)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--text);background:#0d1b34;font-size:.92rem}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}#qr{background:#fff;padding:14px;border-radius:12px;display:inline-block;margin:14px 0}#qr img,#qr canvas{display:block}.center{text-align:center}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}}
+  </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<main class="wrap">
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <header><div><a href="./">← JobFlow AI</a><h1 data-i18n="title">Mi perfil laboral</h1><p data-i18n="intro">Comparte tu perfil con empleadores por WhatsApp o enseña tu código QR en persona, como una tarjeta de presentación digital.</p></div></header>
+
+  <section class="panel" id="empty-panel" hidden>
+    <h2 data-i18n="empty_title">Primero sube tu currículum</h2>
+    <p data-i18n="empty_text">Tu perfil se crea automáticamente desde tu currículum. Súbelo en la página principal y vuelve aquí.</p>
+    <a class="button" href="./" data-i18n="empty_btn">Subir mi currículum</a>
+  </section>
+
+  <section class="panel" id="profile-panel" hidden>
+    <p class="notice" id="autofill-note" hidden></p>
+    <h2 id="p-name"></h2>
+    <p id="p-title" class="muted"></p>
+    <p id="p-city" class="muted"></p>
+    <div class="chips" id="p-skills"></div>
+    <p id="p-summary"></p>
+    <div id="p-jobs"></div>
+    <div class="row" id="p-contact"></div>
+  </section>
+
+  <section class="panel center" id="share-panel" hidden>
+    <h2 data-i18n="share_title">Tu código QR y enlace</h2>
+    <p data-i18n="share_text">Enséñalo en el negocio o compártelo por WhatsApp. Quien lo abra verá tu perfil y podrá contactarte.</p>
+    <div id="qr" aria-label="QR"></div>
+    <div class="row" style="justify-content:center">
+      <button type="button" id="copy-link" data-i18n="copy_link">Copiar enlace</button>
+      <a class="button secondary" id="share-wa" target="_blank" rel="noopener noreferrer" data-i18n="share_wa">Compartir por WhatsApp</a>
+      <button type="button" class="secondary" id="download-qr" data-i18n="download_qr">Descargar QR</button>
+    </div>
+    <p id="share-status" class="status" role="status" aria-live="polite"></p>
+    <div id="share-options">
+      <label><input type="checkbox" id="share-phone" checked> <span data-i18n="share_phone">Incluir mi teléfono / WhatsApp</span></label>
+      <label><input type="checkbox" id="share-email" checked> <span data-i18n="share_email">Incluir mi correo</span></label>
+    </div>
+    <p class="notice" data-i18n="privacy_note">Tu enlace lleva solo los datos de tu perfil (nombre, habilidades, experiencia y contacto que pusiste en tu currículum). Compártelo solo con quien quieras que te contacte.</p>
+  </section>
+
+  <section class="panel center" id="cta-panel" hidden>
+    <h2 data-i18n="cta_title">¿Buscas trabajo?</h2>
+    <p data-i18n="cta_text">Crea tu perfil gratis en JobFlow AI, sube tu currículum y aplica en 1 toque. En español e inglés.</p>
+    <a class="button" href="./" data-i18n="cta_btn">Crear mi perfil gratis</a>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const I18N = {
+    es: { title:'Mi perfil laboral', intro:'Comparte tu perfil con empleadores por WhatsApp o enseña tu código QR en persona, como una tarjeta de presentación digital.',
+      empty_title:'Primero sube tu currículum', empty_text:'Tu perfil se crea automáticamente desde tu currículum. Súbelo en la página principal y vuelve aquí.', empty_btn:'Subir mi currículum',
+      share_title:'Tu código QR y enlace', share_text:'Enséñalo en el negocio o compártelo por WhatsApp. Quien lo abra verá tu perfil y podrá contactarte.',
+      copy_link:'Copiar enlace', copied:'¡Enlace copiado!', share_wa:'Compartir por WhatsApp', download_qr:'Descargar QR',
+      privacy_note:'Tu enlace lleva solo los datos de tu perfil (nombre, habilidades, experiencia y contacto que pusiste en tu currículum). Compártelo solo con quien quieras que te contacte.',
+      cta_title:'¿Buscas trabajo?', cta_text:'Crea tu perfil gratis en JobFlow AI, sube tu currículum y aplica en 1 toque. En español e inglés.', cta_btn:'Crear mi perfil gratis',
+      experience:'Experiencia', whatsapp:'Escribir por WhatsApp', call:'Llamar', email:'Enviar correo',
+      share_msg:'Hola, este es mi perfil laboral en JobFlow AI: ',
+      share_phone:'Incluir mi teléfono / WhatsApp', share_email:'Incluir mi correo',
+      autofilled:'✅ Tu perfil se llenó automáticamente desde tu currículum. Si algo falta, actualiza tu currículum en la página principal.' },
+    en: { title:'My work profile', intro:'Share your profile with employers on WhatsApp or show your QR code in person, like a digital business card.',
+      empty_title:'First upload your resume', empty_text:'Your profile is created automatically from your resume. Upload it on the home page and come back here.', empty_btn:'Upload my resume',
+      share_title:'Your QR code and link', share_text:'Show it at the business or share it on WhatsApp. Whoever opens it sees your profile and can contact you.',
+      copy_link:'Copy link', copied:'Link copied!', share_wa:'Share on WhatsApp', download_qr:'Download QR',
+      privacy_note:'Your link carries only your profile data (name, skills, experience and the contact info from your resume). Share it only with people you want to contact you.',
+      cta_title:'Looking for work?', cta_text:'Create your free profile on JobFlow AI, upload your resume and apply in 1 tap. In Spanish and English.', cta_btn:'Create my free profile',
+      experience:'Experience', whatsapp:'Message on WhatsApp', call:'Call', email:'Send email',
+      share_msg:'Hello, this is my work profile on JobFlow AI: ',
+      share_phone:'Include my phone / WhatsApp', share_email:'Include my email',
+      autofilled:'✅ Your profile was filled in automatically from your resume. If anything is missing, update your resume on the home page.' }
+  };
+  let uiLang = 'es';
+  try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
+  const t = k => (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k;
+  function setUiLang(lang){
+    uiLang = I18N[lang] ? lang : 'es';
+    document.documentElement.lang = uiLang;
+    try { localStorage.setItem('jobflow-lang', uiLang); } catch {}
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+    render();
+  }
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+
+  function encodeProfile(p){
+    const incPhone = !document.getElementById('share-phone') || document.getElementById('share-phone').checked;
+    const incEmail = !document.getElementById('share-email') || document.getElementById('share-email').checked;
+    const slim = { n:p.name||'', t:p.title||'', c:p.city||'', e:incEmail?(p.email||''):'', ph:incPhone?(p.phone||''):'',
+      s:String(p.summary||'').slice(0,400), sk:String(p.skills||'').slice(0,300),
+      j:(p.jobs||[]).slice(0,5).map(j=>({r:j.role||j.position||'', co:j.company||'', d:j.dates||''})) };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(slim))))
+      .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeProfile(code){
+    const b64 = code.replace(/-/g,'+').replace(/_/g,'/');
+    const slim = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    return { name:slim.n, title:slim.t, city:slim.c, email:slim.e, phone:slim.ph,
+      summary:slim.s, skills:slim.sk,
+      jobs:(slim.j||[]).map(j=>({role:j.r, company:j.co, dates:j.d})) };
+  }
+  function readLocal(key){ try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; } }
+  function mergeProfile(base, extra){
+    const out = Object.assign({}, base || {});
+    ['name','title','city','email','phone','summary','skills'].forEach(k=>{
+      if(!out[k] && extra && extra[k]) out[k] = extra[k];
+    });
+    if((!out.jobs || !out.jobs.length) && extra && extra.jobs && extra.jobs.length) out.jobs = extra.jobs;
+    if((!out.education || !out.education.length) && extra && extra.education && extra.education.length) out.education = extra.education;
+    return out;
+  }
+  function completeProfile(p){
+    p = p || {};
+    const jobs = Array.isArray(p.jobs) ? p.jobs : [];
+    if(!p.title && jobs.length) p.title = jobs[0].role || jobs[0].position || '';
+    if(!p.summary && jobs.length){
+      const first = jobs[0];
+      const role = first.role || first.position || '';
+      if(role) p.summary = uiLang === 'en'
+        ? 'Experience as ' + role + (first.company ? ' at ' + first.company : '') + '. Looking for new opportunities.'
+        : 'Experiencia como ' + role + (first.company ? ' en ' + first.company : '') + '. Buscando nuevas oportunidades.';
+    }
+    return p;
+  }
+  function ownProfile(){
+    // Autollenado desde el currículum ya guardado: borrador importado + currículum del inicio
+    let p = mergeProfile(readLocal('jobflow_cv'), readLocal('jobflow-cv-v1'));
+    p = mergeProfile(p, readLocal('jobflow-cv-v1'));
+    return completeProfile(p);
+  }
+  async function cloudProfile(){
+    // Si hay sesión, también trae el currículum guardado en la cuenta
+    try {
+      const cfg = window.JOBFLOW_SUPABASE || {};
+      if(!cfg.url || !cfg.anonKey || !window.supabase) return null;
+      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      const { data: sessionData } = await client.auth.getSession();
+      if(!sessionData || !sessionData.session) return null;
+      const { data } = await client.from('cv_backups')
+        .select('content').order('updated_at', { ascending: false }).limit(1);
+      if(data && data[0] && data[0].content) return data[0].content;
+    } catch {}
+    return null;
+  }
+  const sharedCode = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];
+  let profile = null, isShared = false;
+  if(sharedCode){ try { profile = decodeProfile(sharedCode); isShared = true; } catch {} }
+  if(!profile || !profile.name){ profile = ownProfile(); isShared = false; }
+
+  function render(){
+    const has = Boolean(profile && profile.name);
+    $('empty-panel').hidden = has || isShared;
+    $('profile-panel').hidden = !has;
+    $('share-panel').hidden = !has || isShared;
+    $('cta-panel').hidden = !isShared;
+    if(!has) return;
+    const note = $('autofill-note');
+    if(note){ note.hidden = isShared; note.textContent = t('autofilled'); }
+    $('p-name').textContent = profile.name;
+    $('p-title').textContent = profile.title || '';
+    $('p-city').textContent = profile.city || '';
+    $('p-summary').textContent = profile.summary || '';
+    const chips = $('p-skills'); chips.replaceChildren();
+    String(profile.skills||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,12)
+      .forEach(s=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=s; chips.appendChild(c); });
+    const jobsBox = $('p-jobs'); jobsBox.replaceChildren();
+    if(profile.jobs && profile.jobs.length){
+      const h=document.createElement('h3'); h.textContent=t('experience'); jobsBox.appendChild(h);
+      profile.jobs.slice(0,5).forEach(j=>{
+        const div=document.createElement('div'); div.className='item';
+        const strong=document.createElement('strong');
+        strong.textContent=[j.role||j.position, j.company].filter(Boolean).join(' — ');
+        div.appendChild(strong);
+        if(j.dates){ const p=document.createElement('p'); p.className='muted'; p.textContent=j.dates; div.appendChild(p); }
+        jobsBox.appendChild(div);
+      });
+    }
+    const contact = $('p-contact'); contact.replaceChildren();
+    const digits = String(profile.phone||'').replace(/\D/g,'');
+    if(digits.length>=10){
+      const wa=document.createElement('a'); wa.className='button';
+      wa.href='https://wa.me/'+(digits.length===10?'1'+digits:digits);
+      wa.target='_blank'; wa.rel='noopener noreferrer'; wa.textContent=t('whatsapp');
+      contact.appendChild(wa);
+      const call=document.createElement('a'); call.className='button secondary';
+      call.href='tel:+'+(digits.length===10?'1'+digits:digits); call.textContent=t('call');
+      contact.appendChild(call);
+    }
+    if(profile.email){
+      const mail=document.createElement('a'); mail.className='button secondary';
+      mail.href='mailto:'+profile.email; mail.textContent=t('email');
+      contact.appendChild(mail);
+    }
+    if(!isShared) setupShare();
+  }
+  let shareUrl = '';
+  function setupShare(){
+    shareUrl = location.origin + location.pathname + '#d=' + encodeProfile(profile);
+    $('share-wa').href = 'https://wa.me/?text=' + encodeURIComponent(t('share_msg') + shareUrl);
+    const qrBox = $('qr'); qrBox.replaceChildren();
+    const draw = () => { if(window.QRCode) new window.QRCode(qrBox, { text: shareUrl, width: 220, height: 220, correctLevel: window.QRCode.CorrectLevel.M }); };
+    if(window.QRCode) draw();
+    else {
+      const s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      s.onload=draw; document.head.appendChild(s);
+    }
+  }
+  ['share-phone','share-email'].forEach(id => {
+    const box = document.getElementById(id);
+    if (box) box.addEventListener('change', () => { if (!isShared) setupShare(); });
+  });
+  $('copy-link').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(shareUrl); } catch {}
+    $('share-status').textContent = t('copied');
+  });
+  $('download-qr').addEventListener('click', () => {
+    const img = document.querySelector('#qr img');
+    const canvas = document.querySelector('#qr canvas');
+    const url = img && img.src ? img.src : (canvas ? canvas.toDataURL('image/png') : '');
+    if(!url) return;
+    const a=document.createElement('a'); a.href=url; a.download='jobflow-perfil-qr.png'; a.click();
+  });
+  setUiLang(uiLang);
+  if(!isShared){
+    cloudProfile().then(cloud => {
+      if(cloud){
+        const merged = completeProfile(mergeProfile(profile, cloud));
+        if(JSON.stringify(merged) !== JSON.stringify(profile)){ profile = merged; render(); }
+      }
+    });
+  }
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

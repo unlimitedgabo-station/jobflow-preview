@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1428">
+<meta name="description" content="JobFlow AI: busca empleo, crea tu currículum y prepara entrevistas. / Find jobs, build your resume and practice interviews.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JobFlow AI">
+  <meta property="og:title" content="JobFlow AI — Tu búsqueda de empleo, en un solo lugar">
+  <meta property="og:description" content="Busca vacantes reales, sube o crea tu currículum y practica entrevistas. Gratis y desde tu teléfono. / Find real openings, upload or build your resume, and practice interviews. Free, from your phone.">
+  <meta property="og:url" content="https://unlimitedgabo-station.github.io/jobflow-ai/">
+  <meta property="og:image" content="https://unlimitedgabo-station.github.io/jobflow-ai/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JobFlow AI">
+  <meta name="twitter:description" content="Busca empleo, crea tu currículum y prepara entrevistas. Gratis y desde tu teléfono.">
+  <meta name="twitter:image" content="https://unlimitedgabo-station.github.io/jobflow-ai/icon-512.png">
+<title>JobFlow AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F6BFF'/%3E%3Cpath d='M9 17l5 5 9-11' fill='none' stroke='%232EE59D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JobFlow">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0A1428;
+    --bg-2: #0E1B36;
+    --panel: #12233F;
+    --line: #223559;
+    --text: #EAF0FF;
+    --muted: #9AAAD0;
+    --blue: #2F6BFF;
+    --blue-soft: #7BA0FF;
+    --green: #2EE59D;
+    --r-lg: 24px;
+    --r-md: 16px;
+    --r-sm: 10px;
+    --font-display: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-padding-top: 84px;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  p { margin: 0; }
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: rgba(10, 20, 40, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+  }
+  .logo svg { display: block; }
+  .logo-ai {
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--green);
+    color: var(--bg);
+    font-size: 0.8em;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 20px 16px;
+  }
+  .site-header.open .nav { display: block; }
+  .nav a {
+    display: block;
+    padding: 12px 4px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav a:last-child { border-bottom: 0; }
+
+  .lang {
+    margin-left: auto;
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-2);
+  }
+  .lang button {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 44px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  @media (min-width: 760px) {
+    .menu-btn { display: none; }
+    .nav {
+      display: flex;
+      position: static;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      gap: 4px;
+      margin-left: 28px;
+    }
+    .nav a {
+      border: 0;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      color: var(--muted);
+    }
+    .nav a:hover { color: var(--text); background: var(--bg-2); }
+  }
+
+  /* ---------- Hero ---------- */
+
+  .dashboard { padding: 28px 0 8px; }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .dash-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 22px 10px; font-size: 1.05rem; text-align: center; text-decoration: none; }
+  .dash-icon { font-size: 1.8rem; }
+  .progress { height: 10px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; margin: 10px 0 4px; }
+  #dash-progress-bar { height: 100%; border-radius: 999px; background: #22c55e; transition: width .4s ease; }
+  .hero {
+    padding: 48px 0 40px;
+  }
+  .hero-grid {
+    display: grid;
+    gap: 36px;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 7vw, 3.7rem);
+    font-weight: 800;
+    max-width: 14ch;
+  }
+  .hero-text {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 46ch;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--green); color: var(--bg); }
+  .btn-primary:hover { background: #5af0b4; }
+  .btn-outline { border-color: var(--blue); color: var(--blue-soft); background: transparent; }
+  .btn-outline:hover { background: rgba(47, 107, 255, 0.14); }
+
+  /* Application board (the memorable element) */
+  .board {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px;
+  }
+  .board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .board-head h2 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .tag {
+    flex: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .col h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+  .col-offer .dot { background: var(--green); }
+  .job {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .job small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+  .col-offer .job { border-color: var(--green); }
+
+  @media (min-width: 900px) {
+    .hero { padding: 80px 0 64px; }
+    .hero-grid { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .hero-copy { animation: rise 0.6s ease both; }
+    .board     { animation: rise 0.6s ease 0.15s both; }
+  }
+
+  /* ---------- Tools ---------- */
+  .section { padding: 48px 0; }
+  .section-head { margin-bottom: 28px; }
+  .section-head h2 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); font-weight: 700; }
+  .section-head p { margin-top: 10px; color: var(--muted); max-width: 52ch; }
+
+  .tools {
+    display: grid;
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-main {
+    border-radius: var(--r-lg);
+    border-color: var(--blue);
+    padding: 28px;
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(47, 107, 255, 0.18);
+    color: var(--blue-soft);
+  }
+  .card-main .icon { background: var(--blue); color: #fff; }
+  .card h3 { font-size: 1.2rem; font-weight: 700; }
+  .card-main h3 { font-size: 1.55rem; }
+  .card p { color: var(--muted); }
+  .card .btn { margin-top: auto; align-self: flex-start; }
+  .job-feed { display: grid; gap: 16px; }
+  @media (min-width: 700px) { .job-feed { grid-template-columns: 1fr 1fr; } }
+  .job-card .company { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+  .hero-upload { margin-top: 22px; text-align: left; }
+  .hero-upload h2 { font-size: 1.15rem; margin-bottom: 8px; }
+  .hero-upload .btn { margin: 10px 0 6px; cursor: pointer; }
+  .apply-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+  .apply-box { max-width: 520px; width: 100%; }
+  .apply-box textarea { width: 100%; margin: 10px 0; }
+  .job-card .meta { color: var(--muted); font-size: 0.88rem; }
+  .job-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .tag-foryou { border-color: var(--green); color: var(--green); }
+  .jobs-more { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .alert-banner { border: 1px solid var(--green); border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+
+  .search {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .search input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 1rem; /* 16px avoids zoom on iPhone */
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .search input::placeholder { color: #6F82AD; }
+  .search input:focus-visible { outline-offset: 1px; border-color: var(--green); }
+
+  @media (min-width: 560px) {
+    .search { flex-direction: row; }
+    .search input { flex: 1; }
+  }
+  @media (min-width: 900px) {
+    .tools {
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: auto auto;
+    }
+    .card-main { grid-row: span 2; }
+  }
+
+  /* ---------- Tracker ---------- */
+  .tracker-form { margin-bottom: 20px; }
+  .fields { display: grid; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 0.92rem; }
+  .field input, .field select, .field textarea, .app select, .backup textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem; /* 16px evita el zoom en iPhone */
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 14px;
+    min-height: 48px;
+  }
+  .field textarea, .backup textarea { min-height: 84px; padding: 12px 14px; resize: vertical; }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible,
+  .app select:focus-visible, .backup textarea:focus-visible { outline-offset: 1px; border-color: var(--green); }
+  .form-actions, .app-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn-small { min-height: 42px; padding: 0 16px; font-size: 0.92rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    font: inherit; font-size: 0.88rem; font-weight: 600;
+    min-height: 40px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .apps { display: grid; gap: 12px; }
+  .app {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r-md); padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .app.st-offer { border-color: var(--green); }
+  .app h3 { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+  .app .company { font-weight: 600; overflow-wrap: anywhere; }
+  .app .meta { color: var(--muted); font-size: 0.88rem; }
+  .app .notes { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  .app select { min-height: 42px; width: auto; flex: 1 1 140px; }
+  .muted { color: var(--muted); }
+  .backup { margin-top: 24px; }
+  .backup summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  @media (min-width: 760px) {
+    .fields { grid-template-columns: 1fr 1fr; }
+    .field-wide { grid-column: 1 / -1; }
+    .apps { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---------- CV ---------- */
+  .cv-layout { display: grid; gap: 24px; }
+  .cv-form h3 { font-size: 1.05rem; font-weight: 700; margin-top: 6px; }
+  .cv-group { display: grid; gap: 12px; }
+  .cv-row {
+    display: grid; gap: 12px; padding: 14px;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg);
+  }
+  .cv-row .btn { justify-self: start; }
+  .cv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .cv-paper {
+    margin-top: 14px; background: #fff; color: #111;
+    border-radius: 8px; padding: 24px 20px;
+    font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere;
+  }
+  .cv-paper h2 { font-size: 1.6rem; color: #0A1428; }
+  .cv-headline { font-weight: 600; color: #1d4ed8; }
+  .cv-contact { color: #444; font-size: 0.88rem; }
+  .cv-sec { margin-top: 16px; }
+  .cv-sec h3 {
+    font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: #0A1428;
+    border-bottom: 2px solid #2F6BFF; padding-bottom: 3px; margin-bottom: 8px;
+  }
+  .cv-item { margin-bottom: 10px; }
+  .cv-line { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .cv-dates { color: #555; font-size: 0.88rem; }
+  .cv-text { white-space: pre-wrap; }
+  .cv-empty { color: #667; }
+  @media (min-width: 1000px) {
+    .cv-layout { grid-template-columns: 1fr 1fr; align-items: start; }
+    .cv-preview { position: sticky; top: 84px; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; }
+    .site-header, .site-footer, .toast, main > section:not(#cv),
+    #cv .section-head, .cv-form, .cv-actions, .cv-print-hide { display: none !important; }
+    #cv, #cv .wrap { padding: 0; max-width: none; }
+    .cv-layout { display: block; }
+    .cv-preview { position: static; }
+    .cv-paper { margin: 0; padding: 0; border-radius: 0; font-size: 11pt; }
+  }
+
+  /* ---------- Roadmap ---------- */
+  .roadmap { border-top: 1px solid var(--line); }
+  .rm-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .rm-list li {
+    padding-left: 18px;
+    border-left: 3px solid var(--green);
+  }
+  .rm-list strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+  }
+  .rm-list span { color: var(--muted); }
+  @media (min-width: 760px) {
+    .rm-list { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 24px 0 32px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 420px;
+    padding: 14px 18px;
+    background: var(--bg-2);
+    border: 1px solid var(--green);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    font-weight: 500;
+    z-index: 30;
+  }
+  .toast[hidden] { display: none; }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+</head>
+
+<body>
+
+<header class="site-header" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="JOBFLOW AI">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#2F6BFF"/>
+        <path d="M9 17l5 5 9-11" fill="none" stroke="#2EE59D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>JOBFLOW<span class="logo-ai">AI</span></span>
+    </a>
+
+    <nav class="nav" id="nav" data-i18n-aria="nav_label" aria-label="Navegación principal">
+      <a href="#top" data-i18n="nav_home">Inicio</a>
+      <a href="./derechos.html" data-i18n="nav_rights">💵 Mis derechos</a>
+      <a href="./ingles.html" data-i18n="nav_english">🗣️ Inglés útil</a>
+      <a href="./donar.html" data-i18n="nav_donate">❤️ Apoyar</a>
+    </nav>
+
+    <div class="lang" role="group" data-i18n-aria="lang_label" aria-label="Idioma">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="menu_label" aria-label="Abrir menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Panel principal -->
+  <section class="section dashboard" id="dashboard">
+    <div class="wrap">
+      <h1 id="dash-greeting" data-i18n="dash_hello">¡Hola! 👋</h1>
+      <p class="muted" id="dash-progress-text" data-i18n="dash_progress_hint">Sube tu currículum para completar tu perfil.</p>
+      <div class="progress" aria-hidden="true"><div id="dash-progress-bar" style="width:0%"></div></div>
+      <div class="dash-grid">
+        <a class="card dash-tile" href="#jobs"><span class="dash-icon">🔎</span><strong data-i18n="dash_search">Buscar trabajo</strong></a>
+        <a class="card dash-tile" href="#hero-upload"><span class="dash-icon">📄</span><strong data-i18n="dash_resume">Mi currículum</strong></a>
+        <a class="card dash-tile" href="./interview.html"><span class="dash-icon">🎤</span><strong data-i18n="dash_interview">Practicar entrevistas</strong></a>
+        <a class="card dash-tile" href="./publicar.html"><span class="dash-icon">🏢</span><strong data-i18n="dash_post">Publicar vacante</strong></a>
+      </div>
+      <div class="job-actions">
+        <a class="btn btn-outline btn-small" href="./account.html" data-i18n="dash_account">Mi cuenta</a>
+        <a class="btn btn-outline btn-small" href="./perfil.html" data-i18n="dash_profile">Mi perfil</a>
+        <a class="btn btn-outline btn-small" href="#tracker" data-i18n="dash_apps">Mis solicitudes</a>
+        <a class="btn btn-outline btn-small" href="#tools" data-i18n="dash_tools">Herramientas</a>
+      </div>
+    </div>
+  </section>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 data-i18n="hero_title">Tu búsqueda de empleo, en un solo lugar.</h1>
+        <p class="hero-text" data-i18n="hero_text">Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.</p>
+        <div class="card hero-upload" id="hero-upload">
+          <h2 data-i18n="hero_up_title">📄 Sube tu currículum y te ayudamos automáticamente</h2>
+          <p data-i18n="hero_up_text">Al subirlo, JobFlow conoce tus habilidades y experiencia, te recomienda vacantes que encajan contigo y deja tu perfil listo para aplicar en 1 toque.</p>
+          <label class="btn btn-primary" for="hero-file" data-i18n="hero_up_btn">Subir mi currículum</label>
+          <input id="hero-file" type="file" hidden accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp">
+          <p class="muted" data-i18n="hero_up_note">PDF, Word, texto o foto. Se lee en tu teléfono, gratis y sin cuenta.</p>
+          <p id="hero-up-status" role="status" aria-live="polite"></p>
+          <div id="hero-profile" hidden>
+            <p id="hero-profile-text"></p>
+            <div class="chips" id="hero-skills"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title" data-i18n="board_title">Así organizarás tus solicitudes</h2>
+          <span class="tag" data-i18n="board_sample">Ejemplo</span>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <h3><span class="dot"></span><span data-i18n="col_saved">Guardadas</span></h3>
+            <div class="job"><span data-i18n="job_sales">Ventas</span><small data-i18n="company_a">Empresa A</small></div>
+            <div class="job"><span data-i18n="job_support">Soporte</span><small data-i18n="company_b">Empresa B</small></div>
+          </div>
+          <div class="col">
+            <h3><span class="dot"></span><span data-i18n="col_interview">Entrevista</span></h3>
+            <div class="job"><span data-i18n="job_design">Diseño</span><small data-i18n="company_c">Empresa C</small></div>
+          </div>
+          <div class="col col-offer">
+            <h3><span class="dot"></span><span data-i18n="col_offer">Oferta</span></h3>
+            <div class="job"><span data-i18n="job_support">Soporte</span><small data-i18n="company_d">Empresa D</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="section" id="proceso">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="process_title">Así funciona JobFlow</h2>
+        <p data-i18n="process_intro">Tu camino paso a paso, gratis y en tu idioma:</p>
+      </div>
+      <div class="job-feed" id="process-steps"></div>
+      <p class="muted" id="process-progress" role="status"></p>
+      <div class="job-card" id="profile-score" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="tools_title">Herramientas</h2>
+        <p data-i18n="tools_intro">Todo lo que necesitas para conseguir trabajo, sin pagar suscripciones.</p>
+      </div>
+
+      <div class="tools">
+        <article class="card card-main">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </span>
+          </div>
+          <h3 data-i18n="card_search_title">Buscar empleo</h3>
+          <p data-i18n="card_search_text">Escribe el puesto que quieres y verás ofertas reales en un solo lugar.</p>
+          <form class="search" id="search-form">
+            <input type="search" id="search-input" data-i18n-placeholder="search_placeholder" placeholder="Ej: asistente administrativo" data-i18n-aria="search_label" aria-label="Puesto de trabajo">
+            <button class="btn btn-primary" type="submit" data-i18n="search_btn">Buscar</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            </span>
+          </div>
+          <h3 data-i18n="card_cv_title">Crear currículum</h3>
+          <p data-i18n="card_cv_text">Llena tus datos y descarga un currículum profesional en PDF.</p>
+          <a class="btn btn-outline" href="#cv" data-i18n="card_cv_btn">Crear currículum</a>
+          <a class="btn btn-outline" href="./resume-import.html" data-i18n="cv_upload_btn">📄 Subir mi currículum</a>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg>
+            </span>
+          </div>
+          <h3 data-i18n="card_prep_title">Preparar entrevistas</h3>
+          <p data-i18n="card_prep_text">Practica preguntas comunes y mejora tus respuestas antes del gran día.</p>
+          <a class="btn btn-outline" href="./interview.html" data-i18n="card_prep_btn">Practicar ahora</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tracker -->
+  <!-- Vacantes recientes / recomendadas -->
+  <section class="section" id="jobs">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="jobs-title">Vacantes recientes</h2>
+        <p data-i18n="jobs_intro">Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.</p>
+      </div>
+      <div id="jobs-alert"></div>
+      <div class="field"><label for="job-search" data-i18n="jobs_search_label">Buscar por puesto, negocio o ciudad</label><input id="job-search" type="search" data-i18n-placeholder="jobs_search_ph" placeholder="Ej. cocinero, almacén, Salinas…"></div>
+      <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
+      <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
+      <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
+      <div class="job-feed" id="job-feed"></div>
+      <div class="jobs-more">
+        <button type="button" class="btn btn-outline" id="jobs-show-more" data-i18n="jobs_show_more">Ver más oportunidades</button>
+        <a class="btn btn-primary" href="./account.html#vacantes" data-i18n="jobs_more">Ver más vacantes y buscar cerca de ti</a>
+        <span class="muted" data-i18n="jobs_credit">Ofertas de negocios locales y fuentes remotas (Remotive, Remote OK, Jobicy, Arbeitnow); verifica la oferta en el sitio original antes de aplicar.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tracker">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="tracker_title">Mis solicitudes</h2>
+        <p data-i18n="tracker_intro">Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.</p>
+        <p><a href="./account.html" data-i18n="tracker_cloud_link">¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →</a></p>
+        <p id="sync-status" class="muted" role="status"></p>
+      </div>
+
+      <div id="followups"></div>
+      <form class="card tracker-form" id="app-form" autocomplete="off">
+        <div class="fields">
+          <label class="field"><span data-i18n="f_position">Puesto</span>
+            <input type="text" id="f-position" maxlength="80"></label>
+          <label class="field"><span data-i18n="f_company">Empresa</span>
+            <input type="text" id="f-company" maxlength="80"></label>
+          <label class="field"><span data-i18n="f_url">Enlace de la oferta (opcional)</span>
+            <input type="text" id="f-url" maxlength="300" inputmode="url" autocapitalize="off"></label>
+          <label class="field"><span data-i18n="f_status">Estado</span>
+            <select id="f-status">
+              <option value="saved" data-i18n="st_saved">Guardada</option>
+              <option value="applied" data-i18n="st_applied">Aplicada</option>
+              <option value="received" data-i18n="st_received">Aplicación recibida</option>
+              <option value="seen" data-i18n="st_seen">Currículum visto</option>
+              <option value="review" data-i18n="st_review">En revisión</option>
+              <option value="interview" data-i18n="st_interview">Entrevista</option>
+              <option value="offer" data-i18n="st_offer">Oferta</option>
+              <option value="rejected" data-i18n="st_rejected">Rechazada</option>
+              <option value="withdrawn" data-i18n="st_withdrawn">Retirada</option>
+            </select></label>
+          <label class="field field-wide"><span data-i18n="f_notes">Notas (opcional)</span>
+            <textarea id="f-notes" maxlength="1000"></textarea></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="f-submit" data-i18n="btn_add">Agregar solicitud</button>
+          <button class="btn btn-outline" type="button" id="f-cancel" data-i18n="btn_cancel" hidden>Cancelar</button>
+        </div>
+      </form>
+
+      <div class="chips" id="chips" role="group" data-i18n-aria="tracker_filter" aria-label="Filtrar por estado"></div>
+      <div class="apps" id="apps"></div>
+      <p class="muted" id="empty" data-i18n="empty_list" hidden>Aún no tienes solicitudes aquí. Agrega la primera arriba.</p>
+
+      <details class="card backup">
+        <summary data-i18n="backup_title">Copia de seguridad</summary>
+        <p class="muted" data-i18n="backup_text">Copia tus datos para guardarlos en Notas o pegarlos en otro teléfono.</p>
+        <textarea id="backup-text" data-i18n-placeholder="backup_placeholder" placeholder="Pega aquí tu copia para restaurarla"></textarea>
+        <div class="form-actions">
+          <button class="btn btn-outline btn-small" type="button" id="backup-copy" data-i18n="backup_copy">Copiar copia</button>
+          <button class="btn btn-outline btn-small" type="button" id="backup-restore" data-i18n="backup_restore">Restaurar</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- CV -->
+  <section class="section" id="cv">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="cv_title">Mi currículum</h2>
+        <p data-i18n="cv_intro">Llena tus datos o sube tu currículum (archivo o foto) y verás el resultado al instante.</p>
+        <p>
+          <a class="btn btn-primary" href="./resume-import.html" data-i18n="cv_upload_btn">📄 Subir mi currículum</a>
+          <a class="btn btn-outline" href="./cv-studio.html" data-i18n="cv_studio_btn">Abrir CV Studio avanzado</a>
+        </p>
+      </div>
+
+      <div class="cv-layout">
+        <form class="card cv-form" id="cv-form" autocomplete="off">
+          <label class="field"><span data-i18n="cv_lang">Idioma del currículum</span>
+            <select id="cv-lang"><option value="es">Español</option><option value="en">English</option></select></label>
+          <label class="field"><span data-i18n="cv_name">Nombre completo</span>
+            <input type="text" id="cv-name" maxlength="80"></label>
+          <label class="field"><span data-i18n="cv_headline">Puesto que buscas</span>
+            <input type="text" id="cv-headline" maxlength="80"></label>
+          <label class="field"><span data-i18n="cv_email">Correo electrónico</span>
+            <input type="text" id="cv-email" maxlength="80" inputmode="email" autocapitalize="off"></label>
+          <label class="field"><span data-i18n="cv_phone">Teléfono</span>
+            <input type="text" id="cv-phone" maxlength="40" inputmode="tel"></label>
+          <label class="field"><span data-i18n="cv_city">Ciudad</span>
+            <input type="text" id="cv-city" maxlength="80"></label>
+          <label class="field"><span data-i18n="cv_summary">Resumen breve</span>
+            <textarea id="cv-summary" maxlength="800"></textarea></label>
+
+          <h3 data-i18n="cv_exp_title">Experiencia</h3>
+          <div class="cv-group" id="cv-jobs"></div>
+          <button class="btn btn-outline btn-small" type="button" id="cv-add-job" data-i18n="cv_add_exp">Agregar experiencia</button>
+
+          <h3 data-i18n="cv_edu_title">Educación</h3>
+          <div class="cv-group" id="cv-edu"></div>
+          <button class="btn btn-outline btn-small" type="button" id="cv-add-edu" data-i18n="cv_add_edu">Agregar estudio</button>
+
+          <label class="field"><span data-i18n="cv_skills">Habilidades (separadas por comas)</span>
+            <textarea id="cv-skills" maxlength="500"></textarea></label>
+        </form>
+
+        <div class="cv-preview">
+          <div class="cv-actions">
+            <button class="btn btn-primary" type="button" id="cv-print" data-i18n="cv_print">Descargar PDF</button>
+            <button class="btn btn-outline" type="button" id="cv-clear" data-i18n="cv_clear">Borrar todo</button>
+          </div>
+          <p class="muted cv-print-hide" data-i18n="cv_print_tip">Se abre el menú de impresión: elige guardar como PDF.</p>
+          <article class="cv-paper" id="cv-paper"></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <!-- Certificaciones gratuitas -->
+  <section class="section" id="certs">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="certs_title">Certificaciones gratuitas</h2>
+        <p data-i18n="certs_intro">Cursos sin costo que suman a tu currículum. Empieza hoy, a tu ritmo y desde tu teléfono.</p>
+      </div>
+      <div class="job-feed">
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free_cert">Gratis · Certificado</span><span class="tag">Español</span></div>
+          <h3>Capacítate para el empleo</h3>
+          <p data-i18n="cert1_desc">Cursos y diplomados gratuitos en español de la Fundación Carlos Slim: oficios, ventas, tecnología y más, con certificado al terminar.</p>
+          <a class="btn btn-outline" href="https://capacitateparaelempleo.org/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free_cert">Gratis · Certificado</span><span class="tag">Español</span></div>
+          <h3>Google Actívate</h3>
+          <p data-i18n="cert2_desc">Cursos gratuitos de Google en español: marketing digital, comercio electrónico, datos e inteligencia artificial, con certificado.</p>
+          <a class="btn btn-outline" href="https://learndigital.withgoogle.com/activate" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free_cert">Gratis · Certificado</span><span class="tag">English · Español</span></div>
+          <h3>freeCodeCamp</h3>
+          <p data-i18n="cert3_desc">Aprende programación gratis a tu ritmo y gana certificados en desarrollo web, datos y más.</p>
+          <a class="btn btn-outline" href="https://www.freecodecamp.org/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free_cert">Gratis · Certificado</span><span class="tag">English · Español</span></div>
+          <h3>HubSpot Academy</h3>
+          <p data-i18n="cert4_desc">Certificaciones gratuitas de marketing, ventas y servicio al cliente, muy pedidas en empleos remotos.</p>
+          <a class="btn btn-outline" href="https://academy.hubspot.com/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free">Gratis</span><span class="tag">English · Español</span></div>
+          <h3>IBM SkillsBuild</h3>
+          <p data-i18n="cert5_desc">Formación gratuita de IBM en tecnología, datos, ciberseguridad y habilidades profesionales.</p>
+          <a class="btn btn-outline" href="https://skillsbuild.org/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free">Gratis</span><span class="tag">English · Español</span></div>
+          <h3>Microsoft Learn</h3>
+          <p data-i18n="cert6_desc">Rutas gratuitas de Microsoft: Excel, Office, nube y programación, con ejercicios prácticos.</p>
+          <a class="btn btn-outline" href="https://learn.microsoft.com/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free">Gratis</span><span class="tag">English</span></div>
+          <h3>Salesforce Trailhead</h3>
+          <p data-i18n="cert7_desc">Aprende Salesforce gratis con módulos cortos e insignias; es una habilidad muy buscada en ventas y soporte.</p>
+          <a class="btn btn-outline" href="https://trailhead.salesforce.com/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="tag" data-i18n="cert_free">Gratis</span><span class="tag">Español</span></div>
+          <h3>Khan Academy</h3>
+          <p data-i18n="cert8_desc">Matemáticas, computación y más, gratis y en español. Ideal para reforzar bases antes de certificarte.</p>
+          <a class="btn btn-outline" href="https://es.khanacademy.org/" target="_blank" rel="noopener noreferrer" data-i18n="certs_btn">Ver cursos ↗</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section roadmap" id="roadmap">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="roadmap_title">Lo que viene</h2>
+        <p data-i18n="roadmap_intro">Estamos construyendo JobFlow AI paso a paso.</p>
+      </div>
+      <ul class="rm-list">
+        <li>
+          <strong data-i18n="rm1_title">Alertas por correo</strong>
+          <span data-i18n="rm1_text">Recibe vacantes nuevas en tu correo sin abrir la app.</span>
+        </li>
+        <li>
+          <strong data-i18n="rm2_title">Vacantes favoritas</strong>
+          <span data-i18n="rm2_text">Guarda con un corazón las vacantes que te interesan.</span>
+        </li>
+        <li>
+          <strong data-i18n="rm3_title">Más vacantes locales</strong>
+          <span data-i18n="rm3_text">Más fuentes de empleo presencial cerca de ti.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p data-i18n="footer_text">© 2026 JobFlow AI. Proyecto en construcción.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+  // ---------- Textos en español e inglés ----------
+  var I18N = {
+    es: {
+      nav_label: "Navegación principal",
+      nav_home: "Inicio",
+      nav_tools: "Herramientas",
+      nav_jobs: "Vacantes",
+      nav_interview: "Entrevistas",
+      nav_account: "Cuenta",
+      lang_label: "Idioma",
+      menu_label: "Abrir menú",
+      dash_hello: "¡Hola! 👋", dash_progress_hint: "Sube tu currículum para completar tu perfil.", dash_search: "Buscar trabajo", dash_resume: "Mi currículum", dash_interview: "Practicar entrevistas", dash_post: "Publicar vacante", dash_account: "Mi cuenta", dash_profile: "Mi perfil", dash_apps: "Mis solicitudes", dash_tools: "Herramientas",
+      hero_title: "Tu búsqueda de empleo, en un solo lugar.",
+      hero_text: "Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.",
+      hero_up_title: "📄 Sube tu currículum y te ayudamos automáticamente",
+      hero_up_text: "Al subirlo, JobFlow conoce tus habilidades y experiencia, te recomienda vacantes que encajan contigo y deja tu perfil listo para aplicar en 1 toque.",
+      hero_up_btn: "Subir mi currículum",
+      hero_up_note: "PDF, Word, texto o foto. Se lee en tu teléfono, gratis y sin cuenta.",
+      hero_up_reading: "Leyendo tu currículum…",
+      hero_up_ocr: "Leyendo la foto… ",
+      hero_up_error: "No pudimos leer ese archivo. Prueba con PDF, Word o una foto clara.",
+      hero_up_jobs: "Ver vacantes para ti",
+      hero_up_account: "Guardar en mi cuenta gratis",
+      hero_up_review: "Revisar mi currículum",
+      hero_up_profile: "Mi perfil con QR",
+      hero_hello: "¡Hola, {name}! Ya conocemos tu perfil:",
+      hero_hello_noname: "¡Listo! Ya conocemos tu perfil:",
+      hero_cta1: "Ver herramientas",
+      hero_cta2: "Crear cuenta gratis",
+      board_title: "Así organizarás tus solicitudes",
+      board_sample: "Ejemplo",
+      col_saved: "Guardadas",
+      col_interview: "Entrevista",
+      col_offer: "Oferta",
+      job_sales: "Ventas",
+      job_support: "Soporte",
+      job_design: "Diseño",
+      company_a: "Empresa A",
+      company_b: "Empresa B",
+      company_c: "Empresa C",
+      company_d: "Empresa D",
+      tools_title: "Herramientas",
+      tools_intro: "Todo lo que necesitas para conseguir trabajo, sin pagar suscripciones.",
+      card_search_title: "Buscar empleo",
+      card_search_text: "Escribe el puesto que quieres y verás ofertas reales en un solo lugar.",
+      search_placeholder: "Ej: asistente administrativo",
+      search_label: "Puesto de trabajo",
+      search_btn: "Buscar",
+      card_cv_title: "Crear currículum",
+      card_cv_text: "Llena tus datos y descarga un currículum profesional en PDF.",
+      card_cv_btn: "Crear currículum",
+      card_prep_title: "Preparar entrevistas",
+      card_prep_text: "Practica preguntas comunes y mejora tus respuestas antes del gran día.",
+      card_prep_btn: "Practicar ahora",
+      roadmap_title: "Lo que viene",
+      roadmap_intro: "Estamos construyendo JobFlow AI paso a paso.",
+      rm1_title: "Alertas por correo",
+      rm1_text: "Recibe vacantes nuevas en tu correo sin abrir la app.",
+      rm2_title: "Vacantes favoritas",
+      rm2_text: "Guarda con un corazón las vacantes que te interesan.",
+      rm3_title: "Más vacantes locales",
+      rm3_text: "Más fuentes de empleo presencial cerca de ti.",
+      footer_text: "© 2026 JobFlow AI. Proyecto en construcción.",
+      nav_tracker: "Solicitudes",
+      tracker_title: "Mis solicitudes",
+      jobs_title: "Vacantes recientes",
+      jobs_title_foryou: "Vacantes para ti",
+      jobs_intro: "Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.",
+      jobs_loading: "Cargando vacantes…",
+      jobs_error: "No se pudieron cargar las vacantes ahora. Toca «Ver más vacantes» para buscar en Indeed, LinkedIn y más.",
+      jobs_none: "No hay vacantes en esta categoría ahora. Prueba con otra.",
+      jobs_more: "Ver más vacantes y buscar cerca de ti",
+      jobs_credit: "Ofertas de negocios locales y fuentes remotas (Remotive, Remote OK, Jobicy, Arbeitnow); verifica la oferta en el sitio original antes de aplicar.",
+      jobs_view: "Ver oferta ↗",
+      jobs_save: "Guardar",
+      jobs_saved: "Guardada ✓",
+      jobs_saved_toast: "Vacante guardada en Mis solicitudes.",
+      jobs_apply: "⚡ Aplicar en 1 toque",
+      jobs_share: "📲 Compartir",
+      process_title: "Así funciona JobFlow",
+      process_intro: "Tu camino paso a paso, gratis y en tu idioma:",
+      process_done: "✅ Listo", process_todo: "Pendiente",
+      process_progress: "Tu progreso: {done} de {total} pasos. ¡Sigue así!",
+      process_progress_all: "🎉 ¡Completaste todos los pasos! Tu perfil está trabajando para ti.",
+      step1_t: "1. Sube tu currículum", step1_d: "Foto, PDF o Word. Lo leemos y llenamos tu perfil automáticamente.",
+      step2_t: "2. Mira vacantes para ti", step2_d: "Oportunidades locales y remotas ordenadas según tus habilidades.",
+      step3_t: "3. Aplica en 1 toque", step3_d: "Mensaje de presentación listo para enviar por WhatsApp o donde apliques.",
+      step4_t: "4. Da seguimiento", step4_d: "Te recordamos a los 3 días con el mensaje ya escrito.",
+      step5_t: "5. Comparte tu perfil con QR", step5_d: "Enséñalo en el negocio o mándalo por WhatsApp como tu tarjeta digital.",
+      step6_t: "6. Crea tu cuenta gratis", step6_d: "Con tu número de teléfono. Tu currículum queda respaldado en la nube.",
+      score_title: "⭐ Qué tan recomendable eres",
+      score_text: "Tu nivel para los empleadores: {level} ({score}/100)",
+      score_start: "Empezando", score_good: "Bueno", score_rec: "Recomendable", score_top: "Muy recomendable",
+      score_tip_cv: "Sube tu currículum para subir tu nivel.",
+      score_tip_skills: "Agrega más habilidades a tu currículum.",
+      score_tip_account: "Crea tu cuenta gratis para respaldar tu perfil.",
+      score_tip_apply: "Aplica a tu primera vacante en 1 toque.",
+      score_tip_phone: "Agrega tu teléfono para que te contacten por WhatsApp.",
+      score_tip_done: "Tu perfil está completo. Comparte tu QR y aplica con confianza.",
+      jobs_share_msg: "Mira esta vacante en JobFlow AI: {title} en {company}{extra}. Aplica gratis aquí: {url}",
+      jobs_applied: "Aplicada ✓",
+      apply_need_cv: "Primero sube o crea tu currículum para aplicar en 1 toque.",
+      apply_done: "¡Aplicada! Quedó en Mis solicitudes como Aplicada.",
+      apply_msg_title: "Tu mensaje de presentación",
+      apply_msg_note: "Cópialo y pégalo donde apliques (formulario, correo o WhatsApp). Adjunta tu currículum si te lo piden.",
+      apply_copy: "Copiar mensaje",
+      apply_copied: "¡Copiado!",
+      apply_open: "Abrir la vacante ↗",
+      apply_close: "Cerrar",
+      jobs_foryou_badge: "Para ti ★",
+      cat_all: "Todas",
+      cat_local: "🏠 Locales",
+      trade_field: "🌾 Campo", trade_warehouse: "📦 Almacén", trade_kitchen: "🍳 Cocina y restaurante",
+      trade_cleaning: "🧹 Limpieza", trade_construction: "🔨 Construcción", trade_sales: "🛒 Ventas y tienda",
+      trade_support: "📞 Servicio al cliente", trade_office: "💻 Oficina y tecnología",
+      filter_noexp: "Sin experiencia", filter_now: "Contratación inmediata", filter_full: "Tiempo completo",
+      filter_part: "Medio tiempo", filter_salary: "Salario visible",
+      jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
+      jobs_count: "{n} vacante(s)",
+      jobs_show_more: "Ver más oportunidades",
+      fu_title: "🔔 Hora de dar seguimiento",
+      fu_text: "Aplicaste hace {days} días a {position} en {company} y aún no marcas respuesta. Un mensaje corto aumenta tus posibilidades:",
+      fu_copy: "Copiar mensaje", fu_copied: "¡Copiado!", fu_whatsapp: "Escribir por WhatsApp",
+      fu_done: "Ya di seguimiento", fu_called: "Me llamaron 🎉",
+      fu_notif: "Tienes {n} aplicación(es) para dar seguimiento en JobFlow.",
+      jobs_local_badge: "Local • JobFlow",
+      nav_publish: "Publicar empleo",
+      nav_rights: "💵 Mis derechos",
+      nav_english: "🗣️ Inglés útil",
+      nav_donate: "❤️ Apoyar",
+      cat_support: "Servicio al cliente",
+      cat_sales: "Ventas",
+      cat_marketing: "Marketing",
+      cat_design: "Diseño",
+      cat_data: "Datos",
+      cat_dev: "Programación",
+      alert_new: "{n} vacante(s) nuevas para «{q}»",
+      alert_view: "Verlas",
+      certs_title: "Certificaciones gratuitas",
+      certs_intro: "Cursos sin costo que suman a tu currículum. Empieza hoy, a tu ritmo y desde tu teléfono.",
+      certs_btn: "Ver cursos ↗",
+      cert_free_cert: "Gratis · Certificado",
+      cert_free: "Gratis",
+      cert1_desc: "Cursos y diplomados gratuitos en español de la Fundación Carlos Slim: oficios, ventas, tecnología y más, con certificado al terminar.",
+      cert2_desc: "Cursos gratuitos de Google en español: marketing digital, comercio electrónico, datos e inteligencia artificial, con certificado.",
+      cert3_desc: "Aprende programación gratis a tu ritmo y gana certificados en desarrollo web, datos y más.",
+      cert4_desc: "Certificaciones gratuitas de marketing, ventas y servicio al cliente, muy pedidas en empleos remotos.",
+      cert5_desc: "Formación gratuita de IBM en tecnología, datos, ciberseguridad y habilidades profesionales.",
+      cert6_desc: "Rutas gratuitas de Microsoft: Excel, Office, nube y programación, con ejercicios prácticos.",
+      cert7_desc: "Aprende Salesforce gratis con módulos cortos e insignias; es una habilidad muy buscada en ventas y soporte.",
+      cert8_desc: "Matemáticas, computación y más, gratis y en español. Ideal para reforzar bases antes de certificarte.",
+      tracker_intro: "Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.",
+      tracker_cloud_link: "¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →",
+      sync_on: "✓ Sincronizado con tu cuenta",
+      tracker_filter: "Filtrar por estado",
+      f_position: "Puesto",
+      f_company: "Empresa",
+      f_url: "Enlace de la oferta (opcional)",
+      f_status: "Estado",
+      f_notes: "Notas (opcional)",
+      f_all: "Todas",
+      st_saved: "Guardada", st_received: "Aplicación recibida", st_seen: "Currículum visto", st_review: "En revisión", st_withdrawn: "Retirada",
+      st_applied: "Aplicada",
+      st_interview: "Entrevista",
+      st_offer: "Oferta",
+      st_rejected: "Rechazada",
+      btn_add: "Agregar solicitud",
+      btn_save: "Guardar cambios",
+      btn_cancel: "Cancelar",
+      btn_edit: "Editar",
+      btn_delete: "Eliminar",
+      link_open: "Abrir oferta",
+      added_on: "Agregada el",
+      empty_list: "Aún no tienes solicitudes aquí. Agrega la primera arriba.",
+      err_required: "Escribe el puesto y la empresa.",
+      err_url: "El enlace no es válido.",
+      err_storage: "No se pudo guardar en este navegador.",
+      toast_added: "Solicitud agregada.",
+      toast_saved: "Cambios guardados.",
+      toast_deleted: "Solicitud eliminada.",
+      confirm_delete: "¿Eliminar esta solicitud?",
+      confirm_restore: "¿Reemplazar tus solicitudes actuales con esta copia?",
+      backup_title: "Copia de seguridad",
+      backup_text: "Copia tus datos para guardarlos en Notas o pegarlos en otro teléfono.",
+      backup_placeholder: "Pega aquí tu copia para restaurarla",
+      backup_copy: "Copiar copia",
+      backup_restore: "Restaurar",
+      backup_copied: "Copia lista. Pégala en Notas.",
+      backup_manual: "Selecciona y copia el texto de abajo.",
+      backup_ok: "Copia restaurada.",
+      backup_bad: "El texto no es una copia válida.",
+      nav_cv: "Currículum",
+      cv_title: "Mi currículum",
+      cv_intro: "Llena tus datos o sube tu currículum (archivo o foto) y verás el resultado al instante.",
+      cv_upload_btn: "📄 Subir mi currículum",
+      cv_studio_btn: "Abrir CV Studio avanzado",
+      cv_lang: "Idioma del currículum",
+      cv_name: "Nombre completo",
+      cv_headline: "Puesto que buscas",
+      cv_email: "Correo electrónico",
+      cv_phone: "Teléfono",
+      cv_city: "Ciudad",
+      cv_summary: "Resumen breve",
+      cv_exp_title: "Experiencia",
+      cv_edu_title: "Educación",
+      cv_skills: "Habilidades (separadas por comas)",
+      cv_role: "Puesto",
+      cv_company: "Empresa",
+      cv_dates: "Fechas (ej: 2022 - 2024)",
+      cv_desc: "Qué hiciste",
+      cv_degree: "Título o curso",
+      cv_school: "Institución",
+      cv_add_exp: "Agregar experiencia",
+      cv_add_edu: "Agregar estudio",
+      cv_remove: "Quitar",
+      cv_print: "Descargar PDF",
+      cv_print_tip: "Se abre el menú de impresión: elige guardar como PDF.",
+      cv_clear: "Borrar todo",
+      cv_clear_confirm: "¿Borrar todo tu currículum?",
+      cv_cleared: "Currículum borrado.",
+      cv_empty: "Tu currículum aparecerá aquí mientras escribes."
+    },
+    en: {
+      nav_label: "Main navigation",
+      nav_home: "Home",
+      nav_tools: "Tools",
+      nav_jobs: "Jobs",
+      nav_interview: "Interviews",
+      nav_account: "Account",
+      lang_label: "Language",
+      menu_label: "Open menu",
+      dash_hello: "Hi there! 👋", dash_progress_hint: "Upload your resume to complete your profile.", dash_search: "Find a job", dash_resume: "My resume", dash_interview: "Practice interviews", dash_post: "Post a job", dash_account: "My account", dash_profile: "My profile", dash_apps: "My applications", dash_tools: "Tools",
+      hero_title: "Your job search, all in one place.",
+      hero_text: "Find openings, build your resume and practice interviews. Free and right from your phone.",
+      hero_up_title: "📄 Upload your resume and we help you automatically",
+      hero_up_text: "Once uploaded, JobFlow knows your skills and experience, recommends openings that fit you, and gets your profile ready for 1-tap apply.",
+      hero_up_btn: "Upload my resume",
+      hero_up_note: "PDF, Word, text or photo. Read on your phone, free and no account needed.",
+      hero_up_reading: "Reading your resume…",
+      hero_up_ocr: "Reading the photo… ",
+      hero_up_error: "We could not read that file. Try a PDF, Word doc or a clear photo.",
+      hero_up_jobs: "See openings for you",
+      hero_up_account: "Save to my free account",
+      hero_up_review: "Review my resume",
+      hero_up_profile: "My QR profile",
+      hero_hello: "Hi, {name}! We know your profile now:",
+      hero_hello_noname: "Done! We know your profile now:",
+      hero_cta1: "See the tools",
+      hero_cta2: "Create a free account",
+      board_title: "How you will track your applications",
+      board_sample: "Example",
+      col_saved: "Saved",
+      col_interview: "Interview",
+      col_offer: "Offer",
+      job_sales: "Sales",
+      job_support: "Support",
+      job_design: "Design",
+      company_a: "Company A",
+      company_b: "Company B",
+      company_c: "Company C",
+      company_d: "Company D",
+      tools_title: "Tools",
+      tools_intro: "Everything you need to land a job, with no subscriptions.",
+      card_search_title: "Find jobs",
+      card_search_text: "Type the job you want and see real openings in one place.",
+      search_placeholder: "Ex: administrative assistant",
+      search_label: "Job title",
+      search_btn: "Search",
+      card_cv_title: "Build your resume",
+      card_cv_text: "Fill in your details and download a professional resume as a PDF.",
+      card_cv_btn: "Build resume",
+      card_prep_title: "Prepare for interviews",
+      card_prep_text: "Practice common questions and improve your answers before the big day.",
+      card_prep_btn: "Practice now",
+      roadmap_title: "What is next",
+      roadmap_intro: "We are building JobFlow AI step by step.",
+      rm1_title: "Email alerts",
+      rm1_text: "Get new openings in your email without opening the app.",
+      rm2_title: "Favorite openings",
+      rm2_text: "Share your resume with employers through a link.",
+      rm3_title: "More local openings",
+      rm3_text: "More sources of on-site jobs near you.",
+      footer_text: "© 2026 JobFlow AI. Project under construction.",
+      nav_tracker: "Applications",
+      tracker_title: "My applications",
+      jobs_title: "Recent openings",
+      jobs_title_foryou: "Openings for you",
+      jobs_intro: "Real remote openings, ready to apply. Fill in your skills in your resume and we will show the ones that match you first. For jobs near you, use the search.",
+      jobs_loading: "Loading openings…",
+      jobs_error: "Openings could not load right now. Tap “See more openings” to search on Indeed, LinkedIn and more.",
+      jobs_none: "No openings in this category right now. Try another one.",
+      jobs_more: "See more openings and search near you",
+      jobs_credit: "Openings from local businesses and remote sources (Remotive, Remote OK, Jobicy, Arbeitnow); verify the listing on the original site before applying.",
+      jobs_view: "View listing ↗",
+      jobs_save: "Save",
+      jobs_saved: "Saved ✓",
+      jobs_saved_toast: "Opening saved to My applications.",
+      jobs_apply: "⚡ 1-tap apply",
+      jobs_share: "📲 Share",
+      process_title: "How JobFlow works",
+      process_intro: "Your path step by step, free and in your language:",
+      process_done: "✅ Done", process_todo: "To do",
+      process_progress: "Your progress: {done} of {total} steps. Keep going!",
+      process_progress_all: "🎉 You completed every step! Your profile is working for you.",
+      step1_t: "1. Upload your resume", step1_d: "Photo, PDF or Word. We read it and fill your profile automatically.",
+      step2_t: "2. See jobs for you", step2_d: "Local and remote openings ranked by your skills.",
+      step3_t: "3. Apply in 1 tap", step3_d: "Introduction message ready to send on WhatsApp or wherever you apply.",
+      step4_t: "4. Follow up", step4_d: "We remind you after 3 days with the message already written.",
+      step5_t: "5. Share your QR profile", step5_d: "Show it at the business or send it on WhatsApp as your digital card.",
+      step6_t: "6. Create your free account", step6_d: "With your phone number. Your resume stays backed up in the cloud.",
+      score_title: "⭐ How recommendable you are",
+      score_text: "Your level for employers: {level} ({score}/100)",
+      score_start: "Getting started", score_good: "Good", score_rec: "Recommendable", score_top: "Highly recommendable",
+      score_tip_cv: "Upload your resume to raise your level.",
+      score_tip_skills: "Add more skills to your resume.",
+      score_tip_account: "Create your free account to back up your profile.",
+      score_tip_apply: "Apply to your first opening in 1 tap.",
+      score_tip_phone: "Add your phone so employers can reach you on WhatsApp.",
+      score_tip_done: "Your profile is complete. Share your QR and apply with confidence.",
+      jobs_share_msg: "Check out this opening on JobFlow AI: {title} at {company}{extra}. Apply free here: {url}",
+      jobs_applied: "Applied ✓",
+      apply_need_cv: "First upload or create your resume to use 1-tap apply.",
+      apply_done: "Applied! It is in My applications as Applied.",
+      apply_msg_title: "Your introduction message",
+      apply_msg_note: "Copy and paste it wherever you apply (form, email or WhatsApp). Attach your resume if asked.",
+      apply_copy: "Copy message",
+      apply_copied: "Copied!",
+      apply_open: "Open the listing ↗",
+      apply_close: "Close",
+      jobs_foryou_badge: "For you ★",
+      cat_all: "All",
+      cat_local: "🏠 Local",
+      trade_field: "🌾 Field / farm", trade_warehouse: "📦 Warehouse", trade_kitchen: "🍳 Kitchen & restaurant",
+      trade_cleaning: "🧹 Cleaning", trade_construction: "🔨 Construction", trade_sales: "🛒 Sales & retail",
+      trade_support: "📞 Customer service", trade_office: "💻 Office & tech",
+      filter_noexp: "No experience", filter_now: "Hiring immediately", filter_full: "Full-time",
+      filter_part: "Part-time", filter_salary: "Pay shown",
+      jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
+      jobs_count: "{n} opening(s)",
+      jobs_show_more: "Show more opportunities",
+      fu_title: "🔔 Time to follow up",
+      fu_text: "You applied {days} days ago for {position} at {company} and have not marked a reply yet. A short message boosts your chances:",
+      fu_copy: "Copy message", fu_copied: "Copied!", fu_whatsapp: "Message on WhatsApp",
+      fu_done: "I followed up", fu_called: "They called me 🎉",
+      fu_notif: "You have {n} application(s) to follow up on in JobFlow.",
+      jobs_local_badge: "Local • JobFlow",
+      nav_publish: "Post a job",
+      nav_rights: "💵 My rights",
+      nav_english: "🗣️ Work English",
+      nav_donate: "❤️ Support us",
+      cat_support: "Customer support",
+      cat_sales: "Sales",
+      cat_marketing: "Marketing",
+      cat_design: "Design",
+      cat_data: "Data",
+      cat_dev: "Software",
+      alert_new: "{n} new opening(s) for “{q}”",
+      alert_view: "View them",
+      certs_title: "Free certifications",
+      certs_intro: "No-cost courses that strengthen your resume. Start today, at your pace, from your phone.",
+      certs_btn: "See courses ↗",
+      cert_free_cert: "Free · Certificate",
+      cert_free: "Free",
+      cert1_desc: "Free courses and diplomas in Spanish from Fundación Carlos Slim: trades, sales, technology and more, with a certificate when you finish.",
+      cert2_desc: "Free Google courses in Spanish: digital marketing, e-commerce, data and artificial intelligence, with a certificate.",
+      cert3_desc: "Learn programming for free at your pace and earn certificates in web development, data and more.",
+      cert4_desc: "Free certifications in marketing, sales and customer service, in high demand for remote jobs.",
+      cert5_desc: "Free IBM training in technology, data, cybersecurity and professional skills.",
+      cert6_desc: "Free Microsoft learning paths: Excel, Office, cloud and programming, with hands-on exercises.",
+      cert7_desc: "Learn Salesforce for free with short modules and badges; a skill in high demand in sales and support.",
+      cert8_desc: "Math, computing and more, free and in Spanish. Great for strengthening your basics before certifying.",
+      tracker_intro: "Save every job you apply to and track its status. Your data stays on this phone.",
+      tracker_cloud_link: "Want to keep them in your account and see them on any phone? →",
+      sync_on: "✓ Synced with your account",
+      tracker_filter: "Filter by status",
+      f_position: "Job title",
+      f_company: "Company",
+      f_url: "Job link (optional)",
+      f_status: "Status",
+      f_notes: "Notes (optional)",
+      f_all: "All",
+      st_saved: "Saved", st_received: "Application received", st_seen: "Resume viewed", st_review: "Under review", st_withdrawn: "Withdrawn",
+      st_applied: "Applied",
+      st_interview: "Interview",
+      st_offer: "Offer",
+      st_rejected: "Rejected",
+      btn_add: "Add application",
+      btn_save: "Save changes",
+      btn_cancel: "Cancel",
+      btn_edit: "Edit",
+      btn_delete: "Delete",
+      link_open: "Open job post",
+      added_on: "Added on",
+      empty_list: "You have no applications here yet. Add your first one above.",
+      err_required: "Enter the job title and company.",
+      err_url: "That link is not valid.",
+      err_storage: "Could not save in this browser.",
+      toast_added: "Application added.",
+      toast_saved: "Changes saved.",
+      toast_deleted: "Application deleted.",
+      confirm_delete: "Delete this application?",
+      confirm_restore: "Replace your current applications with this backup?",
+      backup_title: "Backup",
+      backup_text: "Copy your data to keep it in Notes or paste it on another phone.",
+      backup_placeholder: "Paste your backup here to restore it",
+      backup_copy: "Copy backup",
+      backup_restore: "Restore",
+      backup_copied: "Backup copied. Paste it in Notes.",
+      backup_manual: "Select and copy the text below.",
+      backup_ok: "Backup restored.",
+      backup_bad: "That text is not a valid backup.",
+      nav_cv: "Resume",
+      cv_title: "My resume",
+      cv_intro: "Fill in your details or upload your resume (file or photo) and see the result instantly.",
+      cv_upload_btn: "📄 Upload my resume",
+      cv_studio_btn: "Open advanced CV Studio",
+      cv_lang: "Resume language",
+      cv_name: "Full name",
+      cv_headline: "Job you are looking for",
+      cv_email: "Email",
+      cv_phone: "Phone",
+      cv_city: "City",
+      cv_summary: "Short summary",
+      cv_exp_title: "Experience",
+      cv_edu_title: "Education",
+      cv_skills: "Skills (separated by commas)",
+      cv_role: "Job title",
+      cv_company: "Company",
+      cv_dates: "Dates (e.g. 2022 - 2024)",
+      cv_desc: "What you did",
+      cv_degree: "Degree or course",
+      cv_school: "School",
+      cv_add_exp: "Add experience",
+      cv_add_edu: "Add education",
+      cv_remove: "Remove",
+      cv_print: "Download PDF",
+      cv_print_tip: "The print menu opens: choose save as PDF.",
+      cv_clear: "Clear all",
+      cv_clear_confirm: "Clear your whole resume?",
+      cv_cleared: "Resume cleared.",
+      cv_empty: "Your resume will appear here as you type."
+    }
+  };
+
+  var STORAGE_KEY = "jobflow-lang";
+  var currentLang = "es";
+
+  function setLang(lang) {
+    if (!I18N[lang]) { lang = "es"; }
+    currentLang = lang;
+    var dict = I18N[lang];
+
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (dict[key] !== undefined) { el.textContent = dict[key]; }
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (dict[key] !== undefined) { el.setAttribute("placeholder", dict[key]); }
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-aria");
+      if (dict[key] !== undefined) { el.setAttribute("aria-label", dict[key]); }
+    });
+    document.querySelectorAll(".lang button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* sin almacenamiento */ }
+
+    if (typeof renderApps === "function") { renderApps(); }
+    if (typeof renderJobFeed === "function" && jobFeed.length) { renderJobFeed(); }
+    if (typeof renderCv === "function") { renderCvForm(); renderCv(); }
+  }
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && I18N[saved]) { return saved; }
+    } catch (e) { /* ignorar */ }
+    var nav = (navigator.language || "es").toLowerCase();
+    return nav.indexOf("es") === 0 ? "es" : "en";
+  }
+
+  // ---------- Selector de idioma ----------
+  document.querySelectorAll(".lang button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setLang(btn.getAttribute("data-lang"));
+    });
+  });
+
+  // ---------- Menú en móvil ----------
+  var header = document.querySelector(".site-header");
+  var menuBtn = document.getElementById("menu-btn");
+
+  function setMenu(open) {
+    header.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  menuBtn.addEventListener("click", function () {
+    setMenu(!header.classList.contains("open"));
+  });
+  document.querySelectorAll(".nav a").forEach(function (a) {
+    a.addEventListener("click", function () { setMenu(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { setMenu(false); }
+  });
+
+  // ---------- Aviso (toast) ----------
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
+  }
+
+  document.getElementById("search-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = document.getElementById("search-input").value.trim();
+    window.location.href = "./account.html" + (q ? "?q=" + encodeURIComponent(q) : "") + "#vacantes";
+  });
+
+  // ---------- Organizador de solicitudes ----------
+  var APPS_KEY = "jobflow-apps-v1";
+  var STATUSES = ["saved", "applied", "received", "seen", "review", "interview", "offer", "rejected", "withdrawn"];
+  var apps = [];
+  var filter = "all";
+  var editingId = null;
+
+  function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+
+  // Solo permite enlaces http/https (evita enlaces peligrosos)
+  function cleanUrl(u) {
+    u = str(u, 300).trim();
+    if (!u) { return ""; }
+    if (!/^https?:\/\//i.test(u)) { u = "https://" + u; }
+    try {
+      var p = new URL(u);
+      return (p.protocol === "http:" || p.protocol === "https:") ? p.href : "";
+    } catch (e) { return ""; }
+  }
+
+  function cleanApps(list) {
+    if (!Array.isArray(list)) { return []; }
+    return list.slice(0, 500).map(function (a) {
+      a = a || {};
+      return {
+        id: str(a.id, 40) || newId(),
+        position: str(a.position, 80).trim(),
+        company: str(a.company, 80).trim(),
+        url: cleanUrl(a.url),
+        status: STATUSES.indexOf(a.status) >= 0 ? a.status : "saved",
+        notes: str(a.notes, 1000),
+        cloudId: str(a.cloudId, 40),
+        created: str(a.created, 40) || new Date().toISOString(),
+        followedAt: str(a.followedAt, 40)
+      };
+    }).filter(function (a) { return a.position && a.company; });
+  }
+
+  function loadApps() {
+    try {
+      var raw = localStorage.getItem(APPS_KEY);
+      if (raw) { return cleanApps(JSON.parse(raw)); }
+    } catch (e) { /* datos dañados o sin almacenamiento */ }
+    return [];
+  }
+
+  function saveApps() {
+    try { localStorage.setItem(APPS_KEY, JSON.stringify(apps)); }
+    catch (e) { showToast(I18N[currentLang].err_storage); }
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleDateString(currentLang, { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+
+  var form = document.getElementById("app-form");
+  var fPosition = document.getElementById("f-position");
+  var fCompany = document.getElementById("f-company");
+  var fUrl = document.getElementById("f-url");
+  var fStatus = document.getElementById("f-status");
+  var fNotes = document.getElementById("f-notes");
+  var fSubmit = document.getElementById("f-submit");
+  var fCancel = document.getElementById("f-cancel");
+
+  function setSubmitLabel(key) {
+    fSubmit.setAttribute("data-i18n", key);
+    fSubmit.textContent = I18N[currentLang][key];
+  }
+
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    fCancel.hidden = true;
+    setSubmitLabel("btn_add");
+  }
+
+  function startEdit(a) {
+    editingId = a.id;
+    fPosition.value = a.position;
+    fCompany.value = a.company;
+    fUrl.value = a.url;
+    fStatus.value = a.status;
+    fNotes.value = a.notes;
+    fCancel.hidden = false;
+    setSubmitLabel("btn_save");
+    form.scrollIntoView();
+    fPosition.focus();
+  }
+
+  function renderApps() {
+    var d = I18N[currentLang];
+
+    var chips = document.getElementById("chips");
+    chips.textContent = "";
+    ["all"].concat(STATUSES).forEach(function (s) {
+      var count = s === "all" ? apps.length : apps.filter(function (a) { return a.status === s; }).length;
+      var label = (s === "all" ? d.f_all : d["st_" + s]) + " (" + count + ")";
+      var b = el("button", "chip", label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", filter === s ? "true" : "false");
+      b.addEventListener("click", function () { filter = s; renderApps(); });
+      chips.appendChild(b);
+    });
+
+    if (typeof renderFollowUps === "function") { renderFollowUps(); }
+    if (typeof renderProcess === "function") { renderProcess(); }
+    var shown = apps.filter(function (a) { return filter === "all" || a.status === filter; });
+    document.getElementById("empty").hidden = shown.length > 0;
+
+    var box = document.getElementById("apps");
+    box.textContent = "";
+    shown.forEach(function (a) {
+      var card = el("article", "app st-" + a.status);
+      card.appendChild(el("h3", "", a.position));
+      card.appendChild(el("p", "company", a.company));
+      card.appendChild(el("p", "meta", d.added_on + " " + fmtDate(a.created)));
+      if (a.notes) { card.appendChild(el("p", "notes", a.notes)); }
+
+      var sel = el("select");
+      sel.setAttribute("aria-label", d.f_status);
+      STATUSES.forEach(function (s) {
+        var o = el("option", "", d["st_" + s]);
+        o.value = s;
+        if (s === a.status) { o.selected = true; }
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () {
+        a.status = sel.value;
+        saveApps();
+        renderApps();
+        cloudUpdate(a);
+      });
+
+      var actions = el("div", "app-actions");
+      actions.appendChild(sel);
+      if (a.url) {
+        var link = el("a", "btn btn-outline btn-small", d.link_open);
+        link.href = a.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        actions.appendChild(link);
+      }
+      var edit = el("button", "btn btn-outline btn-small", d.btn_edit);
+      edit.type = "button";
+      edit.addEventListener("click", function () { startEdit(a); });
+      actions.appendChild(edit);
+
+      var del = el("button", "btn btn-outline btn-small", d.btn_delete);
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (!window.confirm(d.confirm_delete)) { return; }
+        cloudDelete(a);
+        apps = apps.filter(function (x) { return x.id !== a.id; });
+        if (editingId === a.id) { resetForm(); }
+        saveApps();
+        renderApps();
+        showToast(d.toast_deleted);
+      });
+      actions.appendChild(del);
+
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = I18N[currentLang];
+    var position = fPosition.value.trim();
+    var company = fCompany.value.trim();
+    var rawUrl = fUrl.value.trim();
+    var url = cleanUrl(rawUrl);
+
+    if (!position || !company) { showToast(d.err_required); return; }
+    if (rawUrl && !url) { showToast(d.err_url); return; }
+
+    if (editingId) {
+      var current = apps.filter(function (x) { return x.id === editingId; })[0];
+      if (current) {
+        current.position = position;
+        current.company = company;
+        current.url = url;
+        current.status = fStatus.value;
+        current.notes = fNotes.value;
+        cloudUpdate(current);
+      }
+      showToast(d.toast_saved);
+    } else {
+      apps.unshift({
+        id: newId(),
+        position: position,
+        company: company,
+        url: url,
+        status: fStatus.value,
+        notes: fNotes.value,
+        created: new Date().toISOString()
+      });
+      cloudInsert(apps[0]);
+      showToast(d.toast_added);
+    }
+    saveApps();
+    resetForm();
+    renderApps();
+  });
+
+  fCancel.addEventListener("click", resetForm);
+
+  // ---------- Copia de seguridad (copiar / restaurar como texto) ----------
+  var backupBox = document.getElementById("backup-text");
+
+  document.getElementById("backup-copy").addEventListener("click", function () {
+    var d = I18N[currentLang];
+    var text = JSON.stringify({ app: "jobflow-ai", version: 1, apps: apps }, null, 2);
+    backupBox.value = text;
+    backupBox.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast(d.backup_copied); },
+        function () { showToast(d.backup_manual); }
+      );
+    } else {
+      showToast(d.backup_manual);
+    }
+  });
+
+  document.getElementById("backup-restore").addEventListener("click", function () {
+    var d = I18N[currentLang];
+    var data;
+    try {
+      var parsed = JSON.parse(backupBox.value);
+      data = Array.isArray(parsed) ? parsed : parsed.apps;
+    } catch (e) { data = null; }
+    if (!Array.isArray(data)) { showToast(d.backup_bad); return; }
+    if (!window.confirm(d.confirm_restore)) { return; }
+    apps = cleanApps(data);
+    saveApps();
+    resetForm();
+    renderApps();
+    if (sbUser) { syncAppsFromCloud(); }
+    backupBox.value = "";
+    showToast(d.backup_ok);
+  });
+
+  // ---------- Creador de currículum ----------
+  var CV_KEY = "jobflow-cv-v1";
+  var CV_HEAD = {
+    es: { summary: "Resumen", experience: "Experiencia", education: "Educación", skills: "Habilidades" },
+    en: { summary: "Summary", experience: "Experience", education: "Education", skills: "Skills" }
+  };
+  var CV_FIELDS = [
+    ["cv-name", "name"], ["cv-headline", "title"], ["cv-email", "email"],
+    ["cv-phone", "phone"], ["cv-city", "city"], ["cv-summary", "summary"], ["cv-skills", "skills"]
+  ];
+  var cv;
+
+  function cleanCv(o) {
+    o = o && typeof o === "object" ? o : {};
+    var c = {
+      lang: o.lang === "en" ? "en" : "es",
+      name: str(o.name, 80), title: str(o.title, 80), email: str(o.email, 80),
+      phone: str(o.phone, 40), city: str(o.city, 80),
+      summary: str(o.summary, 800), skills: str(o.skills, 500),
+      jobs: [], edu: []
+    };
+    (Array.isArray(o.jobs) ? o.jobs : []).slice(0, 15).forEach(function (j) {
+      j = j || {};
+      c.jobs.push({ role: str(j.role, 80), company: str(j.company, 80), dates: str(j.dates, 40), desc: str(j.desc, 800) });
+    });
+    (Array.isArray(o.edu) ? o.edu : []).slice(0, 10).forEach(function (e) {
+      e = e || {};
+      c.edu.push({ degree: str(e.degree, 80), school: str(e.school, 80), dates: str(e.dates, 40) });
+    });
+    return c;
+  }
+
+  function loadCv() {
+    try {
+      var raw = localStorage.getItem(CV_KEY);
+      if (raw) { return cleanCv(JSON.parse(raw)); }
+    } catch (e) { /* datos dañados o sin almacenamiento */ }
+    return cleanCv({ lang: detectLang() });
+  }
+
+  function saveCv() {
+    try { localStorage.setItem(CV_KEY, JSON.stringify(cv)); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function changed() { saveCv(); renderCv(); pushCvToCloud(); }
+
+  function syncFields() {
+    CV_FIELDS.forEach(function (p) { document.getElementById(p[0]).value = cv[p[1]]; });
+    document.getElementById("cv-lang").value = cv.lang;
+  }
+
+  // Dibuja una lista de filas (experiencia o educación)
+  function buildList(boxId, items, fields) {
+    var d = I18N[currentLang];
+    var box = document.getElementById(boxId);
+    box.textContent = "";
+    items.forEach(function (item, i) {
+      var row = el("div", "cv-row");
+      fields.forEach(function (f) {
+        var label = el("label", "field");
+        label.appendChild(el("span", "", d[f[1]]));
+        var input = f[2] ? el("textarea") : el("input");
+        if (!f[2]) { input.type = "text"; }
+        input.maxLength = f[2] ? 800 : 80;
+        input.value = item[f[0]];
+        input.addEventListener("input", function () { item[f[0]] = input.value; changed(); });
+        label.appendChild(input);
+        row.appendChild(label);
+      });
+      var rm = el("button", "btn btn-outline btn-small", d.cv_remove);
+      rm.type = "button";
+      rm.addEventListener("click", function () { items.splice(i, 1); changed(); renderCvForm(); });
+      row.appendChild(rm);
+      box.appendChild(row);
+    });
+  }
+
+  function renderCvForm() {
+    buildList("cv-jobs", cv.jobs, [["role", "cv_role"], ["company", "cv_company"], ["dates", "cv_dates"], ["desc", "cv_desc", true]]);
+    buildList("cv-edu", cv.edu, [["degree", "cv_degree"], ["school", "cv_school"], ["dates", "cv_dates"]]);
+  }
+
+  function renderCv() {
+    var h = CV_HEAD[cv.lang];
+    var paper = document.getElementById("cv-paper");
+    paper.textContent = "";
+    paper.lang = cv.lang;
+
+    var jobs = cv.jobs.filter(function (j) { return j.role || j.company; });
+    var edu = cv.edu.filter(function (e) { return e.degree || e.school; });
+    var contact = [cv.email, cv.phone, cv.city].filter(Boolean).join("  •  ");
+
+    if (!(cv.name || cv.title || contact || cv.summary || cv.skills || jobs.length || edu.length)) {
+      paper.appendChild(el("p", "cv-empty", I18N[currentLang].cv_empty));
+      return;
+    }
+
+    function section(title) {
+      var s = el("section", "cv-sec");
+      s.appendChild(el("h3", "", title));
+      paper.appendChild(s);
+      return s;
+    }
+    function item(box, main, dates, text) {
+      var it = el("div", "cv-item");
+      var line = el("div", "cv-line");
+      line.appendChild(el("strong", "", main));
+      if (dates) { line.appendChild(el("span", "cv-dates", dates)); }
+      it.appendChild(line);
+      if (text) { it.appendChild(el("p", "cv-text", text)); }
+      box.appendChild(it);
+    }
+
+    if (cv.name) { paper.appendChild(el("h2", "", cv.name)); }
+    if (cv.title) { paper.appendChild(el("p", "cv-headline", cv.title)); }
+    if (contact) { paper.appendChild(el("p", "cv-contact", contact)); }
+    if (cv.summary) { section(h.summary).appendChild(el("p", "cv-text", cv.summary)); }
+    if (jobs.length) {
+      var sj = section(h.experience);
+      jobs.forEach(function (j) { item(sj, [j.role, j.company].filter(Boolean).join(", "), j.dates, j.desc); });
+    }
+    if (edu.length) {
+      var se = section(h.education);
+      edu.forEach(function (e) { item(se, [e.degree, e.school].filter(Boolean).join(", "), e.dates, ""); });
+    }
+    if (cv.skills) { section(h.skills).appendChild(el("p", "cv-text", cv.skills)); }
+  }
+
+  cv = loadCv();
+  syncFields();
+
+  CV_FIELDS.forEach(function (p) {
+    document.getElementById(p[0]).addEventListener("input", function (e) {
+      cv[p[1]] = e.target.value;
+      changed();
+    });
+  });
+  document.getElementById("cv-lang").addEventListener("change", function (e) {
+    cv.lang = e.target.value === "en" ? "en" : "es";
+    changed();
+  });
+  document.getElementById("cv-form").addEventListener("submit", function (e) { e.preventDefault(); });
+
+  function addRow(list, blank, boxId) {
+    list.push(blank);
+    changed();
+    renderCvForm();
+    var rows = document.querySelectorAll("#" + boxId + " .cv-row");
+    var first = rows[rows.length - 1].querySelector("input");
+    if (first) { first.focus(); }
+  }
+  document.getElementById("cv-add-job").addEventListener("click", function () {
+    addRow(cv.jobs, { role: "", company: "", dates: "", desc: "" }, "cv-jobs");
+  });
+  document.getElementById("cv-add-edu").addEventListener("click", function () {
+    addRow(cv.edu, { degree: "", school: "", dates: "" }, "cv-edu");
+  });
+
+  document.getElementById("cv-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("cv-clear").addEventListener("click", function () {
+    var d = I18N[currentLang];
+    if (!window.confirm(d.cv_clear_confirm)) { return; }
+    cv = cleanCv({ lang: cv.lang });
+    saveCv();
+    syncFields();
+    renderCvForm();
+    renderCv();
+    showToast(d.cv_cleared);
+  });
+
+  // ---------- Vacantes recientes / recomendadas ----------
+  var jobFeed = [];
+  var JOB_TRADES = [
+    ["all", "cat_all", null],
+    ["local", "cat_local", null],
+    ["field", "trade_field", ["campo","agricola","agriculture","farm","field worker","cosecha","harvest","rancho","ranch","tractor","riego","irrigation","produce","lechuga","fresa","berry","vineyard","vina"]],
+    ["warehouse", "trade_warehouse", ["almacen","warehouse","bodega","forklift","montacargas","empacador","packer","packing","shipping","receiving","inventario","inventory","logistics","logistica","distribucion","distribution","picker","selector"]],
+    ["kitchen", "trade_kitchen", ["cocina","cocinero","cook","chef","restaurante","restaurant","mesero","server","waiter","waitress","barista","panadero","baker","dishwasher","lavaplatos","kitchen","food service","taquero","cajero de comida"]],
+    ["cleaning", "trade_cleaning", ["limpieza","cleaning","janitor","housekeeping","custodian","conserje","cleaner","mucama","hotel"]],
+    ["construction", "trade_construction", ["construccion","construction","carpintero","carpenter","electricista","electrician","plomero","plumber","soldador","welder","pintor","painter","obrero","laborer","roofing","techado","drywall","concrete","concreto"]],
+    ["sales", "trade_sales", ["ventas","sales","tienda","retail","cajero","cashier","store","vendedor","merchandiser","customer","cliente"]],
+    ["support", "trade_support", ["servicio al cliente","customer support","customer service","soporte","support","call center","recepcionista","receptionist","atencion al cliente"]],
+    ["office", "trade_office", ["oficina","office","administrativo","administrative","software","developer","desarrollador","programador","data","datos","marketing","design","diseno","contabilidad","accounting","secretaria","assistant","asistente"]]
+  ];
+  var JOB_FILTERS = [
+    ["noexp", "filter_noexp", ["sin experiencia","no experience","entry level","entry-level","principiante","training provided","capacitacion"]],
+    ["now", "filter_now", ["contratacion inmediata","hiring immediately","hiring now","urgent","urgente","immediate start","empieza ya","start immediately"]],
+    ["full", "filter_full", ["full-time","full time","tiempo completo"]],
+    ["part", "filter_part", ["part-time","part time","medio tiempo"]],
+    ["salary", "filter_salary", null]
+  ];
+  var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
+  function jobHay(job) {
+    return normalizeText([job.title, job.company, job.location, job.type, job.tags, job.category, job.desc || ""].join(" "));
+  }
+  function jobMatchesTrade(job, trade) {
+    if (trade[0] === "all") { return true; }
+    if (trade[0] === "local") { return job.category === "local"; }
+    var hay = jobHay(job);
+    return trade[2].some(function (k) { return hay.indexOf(normalizeText(k)) >= 0; });
+  }
+  function jobMatchesFilters(job) {
+    var hay = jobHay(job);
+    return JOB_FILTERS.every(function (f) {
+      if (!jobFilterSet[f[0]]) { return true; }
+      if (f[0] === "salary") { return Boolean(job.salary); }
+      if (f[0] === "full" || f[0] === "part") {
+        var typeHay = normalizeText(job.type || "") + " " + hay;
+        return f[2].some(function (k) { return typeHay.indexOf(normalizeText(k)) >= 0; });
+      }
+      return f[2].some(function (k) { return hay.indexOf(normalizeText(k)) >= 0; });
+    });
+  }
+  function normalizeText(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function skillTerms() {
+    var terms = [];
+    try {
+      var raw = ((cv && cv.skills) || "") + "," + ((cv && cv.title) || "");
+      raw.split(/[,;\n]+/).forEach(function (x) {
+        x = normalizeText(x).trim();
+        if (x.length >= 3) { terms.push(x); }
+      });
+    } catch (e) { /* sin currículum todavía */ }
+    return terms;
+  }
+  function jobScore(job, terms) {
+    if (!terms.length) { return 0; }
+    var hay = normalizeText([job.title, job.company, job.tags, job.category].join(" "));
+    var score = 0;
+    terms.forEach(function (term) { if (hay.indexOf(term) >= 0) { score++; } });
+    return score;
+  }
+  async function loadJobFeed() {
+    var status = document.getElementById("jobs-status");
+    try {
+      var cache = null;
+      try { cache = JSON.parse(localStorage.getItem("jobflow_jobs_cache_v2") || "null"); } catch (e) {}
+      if (cache && Array.isArray(cache.jobs) && cache.jobs.length && Date.now() - cache.at < 6 * 60 * 60 * 1000) {
+        jobFeed = cache.jobs;
+      } else {
+        var settled = await Promise.allSettled([
+          fetch("https://remotive.com/api/remote-jobs?limit=100").then(function (r) { return r.ok ? r.json() : null; }),
+          fetch("https://remoteok.com/api").then(function (r) { return r.ok ? r.json() : null; }),
+          fetch("https://jobicy.com/api/v2/remote-jobs?count=50").then(function (r) { return r.ok ? r.json() : null; }),
+          fetch("https://www.arbeitnow.com/api/job-board-api").then(function (r) { return r.ok ? r.json() : null; })
+        ]);
+        var all = [];
+        var remotive = settled[0].status === "fulfilled" ? settled[0].value : null;
+        if (remotive && Array.isArray(remotive.jobs)) {
+          remotive.jobs.forEach(function (j) {
+            all.push({ source: "Remotive", title: j.title || "", company: j.company_name || "",
+              location: j.candidate_required_location || "Remoto", type: j.job_type || "",
+              salary: j.salary || "", url: j.url || "", date: (j.publication_date || "").slice(0, 10),
+              tags: (j.tags || []).join(" "), category: j.category || "" });
+          });
+        }
+        var remoteok = settled[1].status === "fulfilled" ? settled[1].value : null;
+        if (Array.isArray(remoteok)) {
+          remoteok.slice(1).forEach(function (j) {
+            if (!j || !j.position) { return; }
+            all.push({ source: "Remote OK", title: j.position || "", company: j.company || "",
+              location: j.location || "Remoto", type: "",
+              salary: j.salary_min ? "$" + Math.round(j.salary_min / 1000) + "k-$" + Math.round((j.salary_max || j.salary_min) / 1000) + "k" : "",
+              url: j.url || j.apply_url || "", date: (j.date || "").slice(0, 10),
+              tags: (j.tags || []).join(" "), category: (j.tags || []).join(" ") });
+          });
+        }
+        var jobicy = settled[2].status === "fulfilled" ? settled[2].value : null;
+        if (jobicy && Array.isArray(jobicy.jobs)) {
+          jobicy.jobs.forEach(function (j) {
+            all.push({ source: "Jobicy", title: j.jobTitle || "", company: j.companyName || "",
+              location: j.jobGeo || "Remoto", type: (j.jobType || []).join(", "),
+              salary: j.annualSalaryMin ? "$" + Math.round(j.annualSalaryMin / 1000) + "k+" : "",
+              url: j.url || "", date: String(j.pubDate || "").slice(0, 10),
+              tags: (j.jobIndustry || []).join(" "), category: (j.jobIndustry || []).join(" ") });
+          });
+        }
+        var arbeitnow = settled[3].status === "fulfilled" ? settled[3].value : null;
+        if (arbeitnow && Array.isArray(arbeitnow.data)) {
+          arbeitnow.data.filter(function (j) { return j.remote; }).forEach(function (j) {
+            all.push({ source: "Arbeitnow", title: j.title || "", company: j.company_name || "",
+              location: j.location || "Remoto", type: (j.job_types || []).join(", "),
+              salary: "", url: j.url || "",
+              date: j.created_at ? new Date(j.created_at * 1000).toISOString().slice(0, 10) : "",
+              tags: (j.tags || []).join(" "), category: (j.tags || []).join(" ") });
+          });
+        }
+        var seen = {};
+        jobFeed = all.filter(function (j) {
+          if (!j.title || !j.url) { return false; }
+          var ageDays = j.date ? (Date.now() - Date.parse(j.date)) / 86400000 : 0;
+        if (ageDays > 90) { return false; }
+        var key = normalizeText(j.title + "|" + j.company);
+          if (seen[key]) { return false; }
+          seen[key] = true;
+          return true;
+        });
+        if (!jobFeed.length) { throw new Error("Sin fuentes disponibles"); }
+        try { localStorage.setItem("jobflow_jobs_cache_v2", JSON.stringify({ at: Date.now(), jobs: jobFeed })); } catch (e) {}
+      }
+      try {
+        var cfg = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+        if (cfg && cfg.url && cfg.key && window.supabase && window.supabase.createClient) {
+          var localClient = sbClient || window.supabase.createClient(cfg.url, cfg.key);
+          var lr = await localClient.from("jobs")
+            .select("id,title,company,location,modality,employment_type,salary_min,salary_max,url,description,skills,created_at")
+            .eq("is_active", true).order("created_at", { ascending: false }).limit(50);
+          if (!lr.error && Array.isArray(lr.data)) {
+            var localJobs = lr.data.map(function (j) {
+              return { source: "JobFlow", title: j.title || "", company: j.company || "",
+                location: j.location || "", type: j.employment_type || "",
+                salary: j.salary_min ? "$" + Number(j.salary_min).toFixed(2) + (j.salary_max ? "-$" + Number(j.salary_max).toFixed(2) : "") + "/hora" : "",
+                url: j.url || "", date: (j.created_at || "").slice(0, 10),
+                tags: (j.skills || []).join(" "), category: "local", desc: j.description || "" };
+            });
+            jobFeed = localJobs.concat(jobFeed);
+          }
+        }
+      } catch (e2) { /* sin vacantes locales por ahora */ }
+      renderJobFeed();
+      if (typeof checkJobAlerts === "function") { checkJobAlerts(); }
+    } catch (e) {
+      if (status) { status.textContent = I18N[currentLang].jobs_error; }
+    }
+  }
+  function renderJobFeed() {
+    var box = document.getElementById("job-feed");
+    if (!box) { return; }
+    var d = I18N[currentLang];
+    var terms = skillTerms();
+    document.getElementById("jobs-title").textContent = terms.length ? d.jobs_title_foryou : d.jobs_title;
+    var chips = document.getElementById("job-chips");
+    chips.textContent = "";
+    JOB_TRADES.forEach(function (trade) {
+      var b = el("button", "chip", d[trade[1]]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", jobTrade === trade[0] ? "true" : "false");
+      b.addEventListener("click", function () { jobTrade = trade[0]; jobLimit = 24; renderJobFeed(); });
+      chips.appendChild(b);
+    });
+    var filterBox = document.getElementById("job-filters");
+    if (filterBox) {
+      filterBox.textContent = "";
+      JOB_FILTERS.forEach(function (f) {
+        var b = el("button", "chip", d[f[1]]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", jobFilterSet[f[0]] ? "true" : "false");
+        b.addEventListener("click", function () { jobFilterSet[f[0]] = !jobFilterSet[f[0]]; renderJobFeed(); });
+        filterBox.appendChild(b);
+      });
+    }
+    var trade = JOB_TRADES.find(function (t2) { return t2[0] === jobTrade; }) || JOB_TRADES[0];
+    var qTerms = normalizeText(jobQuery).split(/\s+/).filter(Boolean);
+    var filtered = jobFeed.filter(function (job) {
+      if (!jobMatchesTrade(job, trade)) { return false; }
+      if (!jobMatchesFilters(job)) { return false; }
+      if (qTerms.length) {
+        var hay = jobHay(job);
+        if (!qTerms.every(function (term) { return hay.indexOf(term) >= 0; })) { return false; }
+      }
+      return true;
+    });
+    var list = filtered.map(function (job) { return { job: job, score: jobScore(job, terms) }; })
+      .sort(function (a, b) {
+        var localDiff = (b.job.category === "local" ? 1 : 0) - (a.job.category === "local" ? 1 : 0);
+        return localDiff || b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
+      }).slice(0, jobLimit);
+    box.textContent = "";
+    list.forEach(function (item) {
+      var job = item.job;
+      var card = el("article", "card job-card");
+      var top = el("div", "card-top");
+      top.appendChild(el("span", "tag", job.category === "local" ? d.jobs_local_badge : (job.category || "Remoto")));
+      if (item.score > 0) { top.appendChild(el("span", "tag tag-foryou", d.jobs_foryou_badge)); }
+      card.appendChild(top);
+      card.appendChild(el("h3", "", job.title));
+      card.appendChild(el("p", "company", job.company));
+      card.appendChild(el("p", "meta",
+        [job.location, job.type, job.salary, job.date].filter(Boolean).join(" · ")));
+      var actions = el("div", "job-actions");
+      var applyBtn = el("button", "btn btn-primary btn-small", d.jobs_apply);
+      applyBtn.type = "button";
+      applyBtn.addEventListener("click", function () { applyOneTap(job, applyBtn); });
+      actions.appendChild(applyBtn);
+      if (job.url) {
+        var link = el("a", "btn btn-outline btn-small", d.jobs_view);
+        link.href = /^(https?:|mailto:|tel:)/i.test(job.url) ? job.url : '#';
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        actions.appendChild(link);
+      }
+      var save = el("button", "btn btn-outline btn-small", d.jobs_save);
+      save.type = "button";
+      save.addEventListener("click", function () {
+        var app = { id: newId(), position: job.title.slice(0, 80), company: job.company.slice(0, 80),
+          url: job.url || "", status: "saved",
+          notes: "Guardada desde Vacantes recientes (Remotive).", created: new Date().toISOString() };
+        apps.unshift(app);
+        saveApps();
+        renderApps();
+        cloudInsert(app);
+        save.textContent = d.jobs_saved;
+        save.disabled = true;
+        showToast(d.jobs_saved_toast);
+      });
+      actions.appendChild(save);
+      var share = el("a", "btn btn-outline btn-small", d.jobs_share);
+      var extra = [job.location, job.salary].filter(Boolean).join(" · ");
+      var shareText = (d.jobs_share_msg || "")
+        .replace("{title}", job.title)
+        .replace("{company}", job.company)
+        .replace("{extra}", extra ? " (" + extra + ")" : "")
+        .replace("{url}", "https://unlimitedgabo-station.github.io/jobflow-ai/#jobs");
+      share.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+      share.target = "_blank";
+      share.rel = "noopener noreferrer";
+      actions.appendChild(share);
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+    var status = document.getElementById("jobs-status");
+    if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) : d.jobs_none; }
+    var moreBtn = document.getElementById("jobs-show-more");
+    if (moreBtn) { moreBtn.hidden = filtered.length <= jobLimit; }
+  }
+
+  function getProfile() {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem("jobflow_cv") || "{}") || {}; } catch (e) {}
+    if (!p.name && typeof cv !== "undefined" && cv) { p = cv; }
+    return p;
+  }
+  function applyMessage(job, p) {
+    var skills = String(p.skills || "").split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3).join(", ");
+    if (currentLang === "en") {
+      return "Hello, I'm " + (p.name || "") + ". I'm interested in the " + job.title + " position at " + job.company + "." +
+        (skills ? " My experience includes: " + skills + "." : "") +
+        (p.summary ? " " + String(p.summary).slice(0, 220) : "") +
+        (p.phone ? " You can reach me at " + p.phone + "." : "") +
+        " I can attach my resume. Thank you for your time!";
+    }
+    return "Hola, soy " + (p.name || "") + ". Me interesa el puesto de " + job.title + " en " + job.company + "." +
+      (skills ? " Tengo experiencia en: " + skills + "." : "") +
+      (p.summary ? " " + String(p.summary).slice(0, 220) : "") +
+      (p.phone ? " Mi teléfono es " + p.phone + "." : "") +
+      " Puedo adjuntar mi currículum. ¡Gracias por su tiempo!";
+  }
+  function applyOneTap(job, btn) {
+    var d = I18N[currentLang];
+    var p = getProfile();
+    if (!p.name) {
+      showToast(d.apply_need_cv);
+      var up = document.getElementById("cv");
+      if (up) { up.scrollIntoView({ behavior: "smooth" }); }
+      return;
+    }
+    var existing = apps.find(function (a) { return a.url && job.url && a.url === job.url; });
+    if (existing) {
+      existing.status = "applied";
+      saveApps(); renderApps();
+      if (typeof cloudUpdate === "function") { cloudUpdate(existing); }
+    } else {
+      var app = { id: newId(), position: job.title.slice(0, 80), company: job.company.slice(0, 80),
+        url: job.url || "", status: "applied",
+        notes: "Aplicada en 1 toque desde Vacantes.", created: new Date().toISOString() };
+      apps.unshift(app);
+      saveApps(); renderApps(); cloudInsert(app);
+    }
+    btn.textContent = d.jobs_applied;
+    btn.disabled = true;
+    showToast(d.apply_done);
+    showApplyModal(job, applyMessage(job, p));
+  }
+  function showApplyModal(job, message) {
+    var d = I18N[currentLang];
+    var old = document.getElementById("apply-modal");
+    if (old) { old.remove(); }
+    var overlay = el("div", "apply-overlay");
+    overlay.id = "apply-modal";
+    var box = el("div", "apply-box card");
+    box.appendChild(el("h3", "", d.apply_msg_title));
+    box.appendChild(el("p", "muted", d.apply_msg_note));
+    var ta = document.createElement("textarea");
+    ta.value = message;
+    ta.rows = 6;
+    ta.readOnly = true;
+    box.appendChild(ta);
+    var row = el("div", "job-actions");
+    var copy = el("button", "btn btn-primary btn-small", d.apply_copy);
+    copy.type = "button";
+    copy.addEventListener("click", function () {
+      ta.select();
+      var done = function () { copy.textContent = d.apply_copied; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(message).then(done).catch(function () { document.execCommand("copy"); done(); });
+      } else { document.execCommand("copy"); done(); }
+    });
+    row.appendChild(copy);
+    if (job.url) {
+      var open = el("a", "btn btn-outline btn-small", d.apply_open);
+      open.href = /^(https?:|mailto:|tel:)/i.test(job.url) ? job.url : '#'; open.target = "_blank"; open.rel = "noopener noreferrer";
+      row.appendChild(open);
+    }
+    var close = el("button", "btn btn-outline btn-small", d.apply_close);
+    close.type = "button";
+    close.addEventListener("click", function () { overlay.remove(); });
+    row.appendChild(close);
+    box.appendChild(row);
+    overlay.appendChild(box);
+    overlay.addEventListener("click", function (ev) { if (ev.target === overlay) { overlay.remove(); } });
+    document.body.appendChild(overlay);
+  }
+
+  // ---------- Subida de currículum al entrar (auto-ayuda) ----------
+  function heroStatus(msg) { var s = document.getElementById("hero-up-status"); if (s) { s.textContent = msg || ""; } }
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = src; script.async = true;
+      script.onload = resolve; script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  async function heroOcr(source) {
+    var d = I18N[currentLang];
+    if (!window.Tesseract) { await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"); }
+    var out = await window.Tesseract.recognize(source, "spa+eng", { logger: function (m) {
+      if (m.status === "recognizing text") { heroStatus(d.hero_up_ocr + Math.round(m.progress * 100) + "%"); }
+    }});
+    return out.data.text || "";
+  }
+  async function heroExtract(file) {
+    var ext = file.name.toLowerCase().split(".").pop();
+    if (ext === "txt") { return file.text(); }
+    if (["jpg", "jpeg", "png", "webp"].indexOf(ext) >= 0 || (file.type || "").indexOf("image/") === 0) { return heroOcr(file); }
+    if (ext === "pdf") {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      var out = "";
+      for (var n = 1; n <= pdf.numPages; n++) {
+        var page = await pdf.getPage(n);
+        var content = await page.getTextContent();
+        var lastY = null;
+        content.items.forEach(function (item) {
+          var y = item.transform ? Math.round(item.transform[5]) : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) { out += "\n"; }
+          out += item.str + " ";
+          if (y !== null) { lastY = y; }
+        });
+        out += "\n";
+      }
+      if (out.trim().length >= 40) { return out; }
+      var ocr = "";
+      var pages = Math.min(pdf.numPages, 3);
+      for (var k = 1; k <= pages; k++) {
+        var p2 = await pdf.getPage(k);
+        var viewport = p2.getViewport({ scale: 2 });
+        var canvas = document.createElement("canvas");
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await p2.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+        ocr += await heroOcr(canvas) + "\n";
+      }
+      return ocr;
+    }
+    if (ext === "docx") {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js");
+      var result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      return result.value;
+    }
+    throw new Error("bad format");
+  }
+  var HERO_ALIASES = { summary: ["summary","professional summary","profile","resumen","perfil profesional","perfil","objetivo"],
+    experience: ["experience","work experience","employment","experiencia","experiencia laboral","empleo","trayectoria"],
+    education: ["education","academic background","educacion","formacion","estudios"],
+    skills: ["skills","core competencies","technical skills","habilidades","competencias","aptitudes"],
+    languages: ["languages","idiomas"] };
+  function heroHeading(line) {
+    var n = normalizeText(line).replace(/[:|]/g, "").trim();
+    for (var key in HERO_ALIASES) { if (HERO_ALIASES[key].indexOf(n) >= 0) { return key; } }
+    return null;
+  }
+  function heroSection(lines, key) {
+    var start = lines.findIndex(function (l) { return heroHeading(l) === key; });
+    if (start < 0) { return ""; }
+    var end = lines.length;
+    for (var i = start + 1; i < lines.length; i++) { if (heroHeading(lines[i])) { end = i; break; } }
+    return lines.slice(start + 1, end).join("\n").trim();
+  }
+  function heroParse(text) {
+    var lines = text.replace(/\r/g, "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    var all = lines.join("\n");
+    var email = (all.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0] || "";
+    var phone = (all.match(/(?:\+?\d[\d\s().-]{7,}\d)/) || [])[0] || "";
+    var name = lines.find(function (l) { return l.length < 70 && !/@/.test(l) && !/^https?:/i.test(l) && !/^\+?[\d\s().-]{8,}$/.test(l) && !heroHeading(l); }) || "";
+    var expText = heroSection(lines, "experience");
+    var jobs = [];
+    if (expText) {
+      expText.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 15).forEach(function (group) {
+        var part = group.split("\n").filter(Boolean);
+        if (!part.length) { return; }
+        var datePattern = /(?:19|20)\d{2}\s*(?:-|–|—|a|to|hasta)\s*(?:(?:19|20)\d{2}|present|current|actualidad|presente)/i;
+        var dateLine = part.find(function (x) { return datePattern.test(x); }) || "";
+        var headline = part.find(function (x) { return x !== dateLine; }) || part[0];
+        var role = headline, company = "";
+        var split = headline.split(/\s(?:\||•| at | en )\s?/i);
+        if (split.length > 1) { role = split[0].trim(); company = split.slice(1).join(" ").trim(); }
+        jobs.push({ role: role, company: company, dates: (dateLine.match(datePattern) || [])[0] || "",
+          desc: part.filter(function (x) { return x !== dateLine && x !== headline; }).join("\n") });
+      });
+    }
+    var eduText = heroSection(lines, "education");
+    var edu = [];
+    if (eduText) {
+      eduText.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10).forEach(function (group) {
+        var part = group.split("\n").filter(Boolean);
+        edu.push({ degree: part[0] || "", school: part[1] || "", dates: (group.match(/\b(?:19|20)\d{2}\b/) || [])[0] || "" });
+      });
+    }
+    var firstSection = lines.findIndex(function (l) { return heroHeading(l); });
+    var head = lines.slice(0, firstSection < 0 ? lines.length : firstSection);
+    var city = head.find(function (l) { return /,/.test(l) && l.length < 100 && !/@/.test(l) && !/^\+?[\d\s().-]{8,}$/.test(l); }) || "";
+    var title = head.find(function (l) { return l !== name && l !== city && l.length < 100 && !/https?:\/\//i.test(l) && l.indexOf(email) < 0; }) || "";
+    return { name: name, email: email, phone: phone, city: city, title: title,
+      summary: heroSection(lines, "summary"),
+      skills: heroSection(lines, "skills").replace(/\n/g, ", "),
+      language: heroSection(lines, "languages").replace(/\n/g, ", "),
+      jobs: jobs, edu: edu };
+  }
+  function showHeroProfile() {
+    var d = I18N[currentLang];
+    var p = getProfile();
+    var box = document.getElementById("hero-profile");
+    if (!box || !p.name) { return; }
+    document.getElementById("hero-profile-text").textContent =
+      (d.hero_hello || "").replace("{name}", String(p.name).split(" ")[0]);
+    var chips = document.getElementById("hero-skills");
+    chips.textContent = "";
+    String(p.skills || "").split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8)
+      .forEach(function (s) { chips.appendChild(el("span", "chip", s)); });
+    box.hidden = false;
+  }
+  function renderProcess() {
+    var box = document.getElementById("process-steps");
+    if (!box) { return; }
+    var d = I18N[currentLang];
+    var profile = (typeof getProfile === "function") ? getProfile() : {};
+    var hasCv = Boolean(profile && profile.name);
+    var hasAccount = false;
+    try {
+      hasAccount = Object.keys(localStorage).some(function (k) {
+        return k.indexOf("sb-") === 0 && k.indexOf("auth-token") >= 0;
+      });
+    } catch (e) {}
+    var steps = [
+      { t: d.step1_t, desc: d.step1_d, done: hasCv, href: "#cv" },
+      { t: d.step2_t, desc: d.step2_d, done: hasCv, href: "#jobs" },
+      { t: d.step3_t, desc: d.step3_d, done: apps.length > 0, href: "#jobs" },
+      { t: d.step4_t, desc: d.step4_d, done: apps.some(function (a) { return a.followedAt || a.status === "interview" || a.status === "offer"; }), href: "#tracker" },
+      { t: d.step5_t, desc: d.step5_d, done: hasCv, href: "./perfil.html" },
+      { t: d.step6_t, desc: d.step6_d, done: hasAccount, href: "./account.html" }
+    ];
+    box.textContent = "";
+    steps.forEach(function (s) {
+      var card = el("article", "job-card");
+      card.appendChild(el("h3", "", s.t));
+      card.appendChild(el("p", "company", s.desc));
+      var actions = el("div", "job-actions");
+      var badge = el("span", "chip", s.done ? d.process_done : d.process_todo);
+      badge.setAttribute("aria-pressed", s.done ? "true" : "false");
+      actions.appendChild(badge);
+      var link = el("a", "btn btn-outline btn-small", "→");
+      link.href = s.href;
+      link.setAttribute("aria-label", s.t);
+      actions.appendChild(link);
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+    // Nivel de recomendación según perfil completo
+    var scoreBox = document.getElementById("profile-score");
+    if (scoreBox) {
+      var skillsCount = String(profile.skills || "").split(/[,;\n]+/).filter(function (s) { return s.trim(); }).length;
+      var jobsCount = Array.isArray(profile.jobs) ? profile.jobs.length : 0;
+      var score = 0;
+      if (hasCv) { score += 30; }
+      if (skillsCount >= 3) { score += 15; } else if (skillsCount > 0) { score += 8; }
+      if (jobsCount > 0) { score += 15; }
+      if (profile.phone) { score += 10; }
+      if (profile.summary) { score += 10; }
+      if (hasAccount) { score += 10; }
+      if (apps.length > 0) { score += 10; }
+      var level = score >= 85 ? d.score_top : score >= 65 ? d.score_rec : score >= 40 ? d.score_good : d.score_start;
+      var tip = !hasCv ? d.score_tip_cv
+        : skillsCount < 3 ? d.score_tip_skills
+        : !profile.phone ? d.score_tip_phone
+        : !hasAccount ? d.score_tip_account
+        : apps.length === 0 ? d.score_tip_apply
+        : d.score_tip_done;
+      scoreBox.textContent = "";
+      scoreBox.appendChild(el("h3", "", d.score_title));
+      scoreBox.appendChild(el("p", "company",
+        (d.score_text || "").replace("{level}", level).replace("{score}", score)));
+      var barWrap = el("div", "bar");
+      barWrap.style.cssText = "height:14px;background:#0d1b34;border:1px solid #223559;border-radius:999px;overflow:hidden;margin:10px 0";
+      var bar = document.createElement("div");
+      bar.style.cssText = "height:100%;background:#2ee59d;width:" + score + "%";
+      barWrap.appendChild(bar);
+      scoreBox.appendChild(barWrap);
+      scoreBox.appendChild(el("p", "meta", tip));
+    }
+    var doneCount = steps.filter(function (s) { return s.done; }).length;
+    var progress = document.getElementById("process-progress");
+    if (progress) {
+      progress.textContent = doneCount === steps.length
+        ? d.process_progress_all
+        : (d.process_progress || "").replace("{done}", doneCount).replace("{total}", steps.length);
+    }
+  }
+  (function initShowMore() {
+    var btn = document.getElementById("jobs-show-more");
+    if (!btn) { return; }
+    btn.addEventListener("click", function () { jobLimit += 24; renderJobFeed(); });
+  })();
+  (function initJobSearch() {
+    var input = document.getElementById("job-search");
+    if (!input) { return; }
+    input.addEventListener("input", function () { jobQuery = input.value; renderJobFeed(); });
+  })();
+  (function initHeroUpload() {
+    var input = document.getElementById("hero-file");
+    if (!input) { return; }
+    showHeroProfile();
+    input.addEventListener("change", async function () {
+      var file = input.files && input.files[0];
+      if (!file) { return; }
+      var d = I18N[currentLang];
+      heroStatus(d.hero_up_reading);
+      try {
+        var text = await heroExtract(file);
+        if (!text.trim()) { throw new Error("empty"); }
+        var parsed = heroParse(text);
+        try { localStorage.setItem("jobflow_cv", JSON.stringify(Object.assign({ style: "modern" }, parsed, {
+          jobs: parsed.jobs.map(function (j) { return { company: j.company, position: j.role, dates: j.dates, details: j.desc }; }),
+          education: parsed.edu.map(function (e2) { return { school: e2.school, degree: e2.degree, year: e2.dates }; })
+        }))); } catch (e) {}
+        cv = cleanCv(Object.assign({ lang: currentLang }, parsed));
+        saveCv(); syncFields(); renderCvForm(); renderCv();
+        if (typeof pushCvToCloud === "function") { pushCvToCloud(); }
+        heroStatus("");
+        showHeroProfile();
+        if (typeof renderJobFeed === "function") { renderJobFeed(); }
+        var jobsSection = document.getElementById("jobs");
+        if (jobsSection) { jobsSection.scrollIntoView({ behavior: "smooth" }); }
+      } catch (e) {
+        heroStatus(d.hero_up_error);
+      }
+      input.value = "";
+    });
+  })();
+
+  // ---------- Recordatorios de seguimiento ----------
+  function followUpDue() {
+    var now = Date.now();
+    return apps.filter(function (a) {
+      if (a.status !== "applied") { return false; }
+      var created = Date.parse(a.created || "");
+      if (!created || now - created < 3 * 24 * 60 * 60 * 1000) { return false; }
+      var followed = Date.parse(a.followedAt || "");
+      if (followed && now - followed < 7 * 24 * 60 * 60 * 1000) { return false; }
+      return true;
+    });
+  }
+  function followUpMessage(a) {
+    var p = getProfile();
+    if (currentLang === "en") {
+      return "Hello, I'm " + (p.name || "") + ". I applied for the " + a.position + " position at " + a.company +
+        " a few days ago and wanted to follow up. I'm very interested and available to start right away. Thank you!";
+    }
+    return "Hola, soy " + (p.name || "") + ". Apliqué hace unos días al puesto de " + a.position + " en " + a.company +
+      " y quería dar seguimiento. Estoy muy interesado(a) y disponible para empezar de inmediato. ¡Gracias!";
+  }
+  function renderFollowUps() {
+    var box = document.getElementById("followups");
+    if (!box) { return; }
+    var d = I18N[currentLang];
+    var due = followUpDue();
+    box.textContent = "";
+    due.forEach(function (a) {
+      var days = Math.floor((Date.now() - Date.parse(a.created)) / (24 * 60 * 60 * 1000));
+      var card = el("article", "card");
+      card.appendChild(el("h3", "", d.fu_title));
+      card.appendChild(el("p", "", (d.fu_text || "")
+        .replace("{days}", days).replace("{position}", a.position).replace("{company}", a.company)));
+      var ta = document.createElement("textarea");
+      ta.value = followUpMessage(a);
+      ta.rows = 4; ta.readOnly = true; ta.style.width = "100%";
+      card.appendChild(ta);
+      var row = el("div", "job-actions");
+      var copy = el("button", "btn btn-primary btn-small", d.fu_copy);
+      copy.type = "button";
+      copy.addEventListener("click", function () {
+        ta.select();
+        var done = function () { copy.textContent = d.fu_copied; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done).catch(function () { document.execCommand("copy"); done(); });
+        } else { document.execCommand("copy"); done(); }
+      });
+      row.appendChild(copy);
+      if (a.url && a.url.indexOf("wa.me") >= 0) {
+        var wa = el("a", "btn btn-outline btn-small", d.fu_whatsapp);
+        wa.href = a.url + "?text=" + encodeURIComponent(ta.value);
+        wa.target = "_blank"; wa.rel = "noopener noreferrer";
+        row.appendChild(wa);
+      }
+      var doneBtn = el("button", "btn btn-outline btn-small", d.fu_done);
+      doneBtn.type = "button";
+      doneBtn.addEventListener("click", function () {
+        a.followedAt = new Date().toISOString();
+        saveApps(); renderApps();
+      });
+      row.appendChild(doneBtn);
+      var called = el("button", "btn btn-outline btn-small", d.fu_called);
+      called.type = "button";
+      called.addEventListener("click", function () {
+        a.status = "interview";
+        saveApps(); renderApps(); cloudUpdate(a);
+      });
+      row.appendChild(called);
+      card.appendChild(row);
+      box.appendChild(card);
+    });
+    if (due.length && "Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
+      try {
+        var last = localStorage.getItem("jobflow_fu_notif_day") || "";
+        var today = new Date().toISOString().slice(0, 10);
+        if (last !== today) {
+          localStorage.setItem("jobflow_fu_notif_day", today);
+          navigator.serviceWorker.ready.then(function (reg) {
+            reg.showNotification("JobFlow AI", { body: (d.fu_notif || "").replace("{n}", due.length), icon: "./icon-192.png" });
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  function checkJobAlerts() {
+    try {
+      var searches = JSON.parse(localStorage.getItem("jobflow_saved_searches_v1") || "[]");
+      if (!Array.isArray(searches) || !searches.length || !jobFeed.length) { return; }
+      var seen = {};
+      try { seen = JSON.parse(localStorage.getItem("jobflow_seen_jobs_v1") || "{}"); } catch (e) {}
+      var d = I18N[currentLang];
+      var banners = [];
+      searches.forEach(function (s) {
+        var key = [s.query || "", s.location || "", s.modality || ""].join("|").toLowerCase();
+        var terms = normalizeText(s.query || "").split(/\s+/).filter(Boolean);
+        var matches = jobFeed.filter(function (job) {
+          if (s.modality === "onsite" || s.modality === "hybrid") { return false; }
+          var hay = normalizeText([job.title, job.company, job.tags, job.category].join(" "));
+          return terms.every(function (term) { return hay.indexOf(term) >= 0; });
+        });
+        var known = seen[key] || [];
+        var fresh = matches.filter(function (job) { return known.indexOf(job.url) < 0; });
+        if (fresh.length) { banners.push({ search: s, count: fresh.length }); }
+        seen[key] = matches.map(function (job) { return job.url; }).slice(0, 200);
+      });
+      try { localStorage.setItem("jobflow_seen_jobs_v1", JSON.stringify(seen)); } catch (e) {}
+      if (!banners.length) { return; }
+      var box = document.getElementById("jobs-alert");
+      box.textContent = "";
+      banners.forEach(function (b) {
+        var div = el("div", "alert-banner");
+        var label = [b.search.query, b.search.location].filter(Boolean).join(" · ") || d.cat_all;
+        div.appendChild(el("span", "", "🔔 " + d.alert_new.replace("{n}", b.count).replace("{q}", label)));
+        var link = el("a", "btn btn-primary btn-small", d.alert_view);
+        link.href = "./account.html?q=" + encodeURIComponent(b.search.query || "") +
+          (b.search.location ? "&l=" + encodeURIComponent(b.search.location) : "") + "#vacantes";
+        div.appendChild(link);
+        box.appendChild(div);
+      });
+      if ("Notification" in window && Notification.permission === "granted" &&
+          navigator.serviceWorker && navigator.serviceWorker.ready) {
+        var total = banners.reduce(function (sum, b) { return sum + b.count; }, 0);
+        var body = d.alert_new.replace("{n}", total)
+          .replace("{q}", banners[0].search.query || d.cat_all);
+        navigator.serviceWorker.ready.then(function (reg) {
+          reg.showNotification("JobFlow AI", { body: body, icon: "./icon-192.png" });
+        }).catch(function () {});
+      }
+    } catch (e) { /* las alertas son opcionales */ }
+  }
+
+  // ---------- Sincronización con la cuenta (opcional, si hay sesión) ----------
+  var sbClient = null, sbUser = null, cvCloudTimer = null;
+
+  function syncStatus(msg) {
+    var n = document.getElementById("sync-status");
+    if (n) { n.textContent = msg; }
+  }
+  function appKey(a) {
+    return (a.position + "|" + a.company + "|" + (a.url || "")).toLowerCase();
+  }
+  function cloudInsert(a) {
+    if (!sbClient || !sbUser || a.cloudId) { return; }
+    sbClient.from("applications").insert({
+      user_id: sbUser.id, position: a.position, company: a.company,
+      job_url: a.url || null, status: a.status, notes: a.notes || ""
+    }).select("id").single().then(function (res) {
+      if (!res.error && res.data) { a.cloudId = res.data.id; saveApps(); }
+    });
+  }
+  function cloudUpdate(a) {
+    if (!sbClient || !sbUser) { return; }
+    if (!a.cloudId) { cloudInsert(a); return; }
+    sbClient.from("applications").update({
+      position: a.position, company: a.company, job_url: a.url || null,
+      status: a.status, notes: a.notes || "", updated_at: new Date().toISOString()
+    }).eq("id", a.cloudId).eq("user_id", sbUser.id).then(function () {});
+  }
+  function cloudDelete(a) {
+    if (!sbClient || !sbUser || !a.cloudId) { return; }
+    sbClient.from("applications").delete()
+      .eq("id", a.cloudId).eq("user_id", sbUser.id).then(function () {});
+  }
+  async function syncAppsFromCloud() {
+    var res = await sbClient.from("applications")
+      .select("id,position,company,job_url,status,notes,created_at")
+      .order("created_at", { ascending: false }).limit(500);
+    if (res.error) { throw res.error; }
+    var cloud = res.data || [];
+    var cloudKeys = {};
+    cloud.forEach(function (c) {
+      cloudKeys[appKey({ position: c.position, company: c.company, url: c.job_url || "" })] = c;
+    });
+    // Sube primero las locales que aún no están en la cuenta
+    for (var i = 0; i < apps.length; i++) {
+      var a = apps[i];
+      if (!a.cloudId && !cloudKeys[appKey(a)]) {
+        var ins = await sbClient.from("applications").insert({
+          user_id: sbUser.id, position: a.position, company: a.company,
+          job_url: a.url || null, status: a.status, notes: a.notes || ""
+        }).select("id").single();
+        if (!ins.error && ins.data) {
+          a.cloudId = ins.data.id;
+          cloud.push({ id: ins.data.id, position: a.position, company: a.company,
+            job_url: a.url || null, status: a.status, notes: a.notes || "", created_at: a.created });
+          cloudKeys[appKey(a)] = ins.data;
+        }
+      }
+    }
+    var merged = cloud.map(function (c) {
+      return { id: c.id, cloudId: c.id, position: c.position, company: c.company,
+        url: c.job_url || "", status: c.status, notes: c.notes || "", created: c.created_at };
+    });
+    apps.forEach(function (a) {
+      if (!a.cloudId && !cloudKeys[appKey(a)]) { merged.push(a); }
+    });
+    apps = cleanApps(merged);
+    saveApps();
+    renderApps();
+    syncStatus(I18N[currentLang].sync_on);
+  }
+  function cvToCloud(c) {
+    return {
+      name: c.name, email: c.email, phone: c.phone, city: c.city, title: c.title,
+      summary: c.summary, skills: c.skills,
+      language: c.lang === "en" ? "English" : "Español", style: "modern",
+      jobs: c.jobs.map(function (j) {
+        return { company: j.company, position: j.role, dates: j.dates, details: j.desc };
+      }),
+      education: c.edu.map(function (x) {
+        return { school: x.school, degree: x.degree, year: x.dates };
+      })
+    };
+  }
+  function cvFromCloud(o) {
+    o = o && typeof o === "object" ? o : {};
+    return cleanCv({
+      lang: /english|ingl/i.test(o.language || "") ? "en" : "es",
+      name: o.name, title: o.title, email: o.email, phone: o.phone, city: o.city,
+      summary: o.summary,
+      skills: Array.isArray(o.skills) ? o.skills.join(", ") : o.skills,
+      jobs: (Array.isArray(o.jobs) ? o.jobs : []).map(function (j) {
+        j = j || {};
+        return { role: j.position || j.role || "", company: j.company || "",
+          dates: j.dates || "", desc: j.details || j.desc || "" };
+      }),
+      edu: (Array.isArray(o.education) ? o.education : (o.edu || [])).map(function (x) {
+        x = x || {};
+        return { degree: x.degree || "", school: x.school || "", dates: x.year || x.dates || "" };
+      })
+    });
+  }
+  async function syncCvFromCloud() {
+    var res = await sbClient.from("cv_backups").select("content,updated_at")
+      .eq("user_id", sbUser.id).order("updated_at", { ascending: false })
+      .limit(1).maybeSingle();
+    if (res.error || !res.data || !res.data.content) { return; }
+    var cloudCv = cvFromCloud(res.data.content);
+    var localEmpty = !cv.name && !cv.summary && !cv.jobs.length;
+    if (localEmpty && (cloudCv.name || cloudCv.summary || cloudCv.jobs.length)) {
+      cv = cloudCv;
+      saveCv();
+      syncFields();
+      renderCvForm();
+      renderCv();
+    }
+  }
+  function pushCvToCloud() {
+    if (!sbClient || !sbUser) { return; }
+    clearTimeout(cvCloudTimer);
+    cvCloudTimer = setTimeout(function () {
+      sbClient.from("cv_backups").upsert({
+        user_id: sbUser.id, title: "Currículum principal",
+        content: cvToCloud(cv), updated_at: new Date().toISOString()
+      }, { onConflict: "user_id,title" }).then(function () {});
+    }, 2000);
+  }
+  async function initSync() {
+    try {
+      var config = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+      if (!config || !config.url || !config.key || !window.supabase || !window.supabase.createClient) { return; }
+      sbClient = window.supabase.createClient(config.url, config.key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      var res = await sbClient.auth.getSession();
+      sbUser = res.data.session ? res.data.session.user : null;
+      if (!sbUser) { return; }
+      await syncAppsFromCloud();
+      await syncCvFromCloud();
+    } catch (err) { /* sin sincronización: todo sigue funcionando local */ }
+  }
+
+  apps = loadApps();
+
+  // ---------- Inicio ----------
+  setLang(detectLang());
+  initSync();
+  loadJobFeed();
+
+  // ---------- PWA: service worker (permite instalar y usar sin conexión) ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function (err) {
+        console.warn("Service worker no se pudo registrar:", err);
+      });
+    });
+  }
+</script>
+<script>
+  function updateDash(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}} updateDash(); window.addEventListener('storage',updateDash); setInterval(updateDash,2000);
+</script>
+</body>
+</html>

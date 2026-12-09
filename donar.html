@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1428">
+  <meta name="description" content="Apoya JobFlow AI con una donación para que siga gratis para trabajadores y negocios locales.">
+  <title>Apoya JobFlow AI — Donaciones</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 56px}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0;line-height:1.2}h2{font-size:1.25rem;margin:0 0 14px}p,li{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.button{display:inline-flex;align-items:center;font-weight:700;color:#061326;background:var(--green);border-radius:9px;padding:12px 18px;min-height:46px;text-decoration:none;margin:6px 8px 6px 0}.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}
+    .big{font-size:2rem;font-weight:800;color:var(--text)}
+    .bar{height:16px;background:#0d1b34;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0}
+    .bar>div{height:100%;background:var(--green);width:0%;transition:width .6s}
+    .donor{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;color:var(--muted)}
+    .donor strong{color:var(--text)}.lang{display:inline-flex;gap:4px;float:right}.lang button{font:inherit;font-weight:650;min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e;border-radius:9px;cursor:pointer}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}}
+  </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<main class="wrap">
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <header><a href="./">← JobFlow AI</a><h1 data-i18n="title">❤️ Apoya JobFlow AI</h1>
+  <p data-i18n="intro">JobFlow AI es gratis para trabajadores y negocios locales, y queremos que siga así. Si esta página te ayudó a encontrar trabajo, a contratar o a conocer tus derechos, puedes apoyar con una donación de lo que puedas. Cada dólar ayuda a que siga creciendo.</p></header>
+
+  <section class="panel">
+    <h2 data-i18n="progress_title">💰 Así va el apoyo</h2>
+    <p class="big" id="donate-total">$0</p>
+    <div class="bar" role="progressbar" aria-label="Meta de donaciones"><div id="donate-bar"></div></div>
+    <p id="donate-goal" class="notice"></p>
+    <div id="donate-recent"></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="ways_title">Formas de donar</h2>
+    <div id="donate-links"></div>
+    <div class="notice" id="zelle-box">
+      <p data-i18n="zelle_text">Donar con Zelle desde tu banco: envía a este número y escribe en la nota «Donación JobFlow AI».</p>
+      <p class="big" id="zelle-number">8312652260</p>
+      <button type="button" class="button" id="copy-zelle" data-i18n="copy_number">Copiar número</button>
+      <p id="zelle-status" role="status" aria-live="polite"></p>
+    </div>
+    <p class="notice" id="donate-soon" data-i18n="soon" hidden>Estamos activando las donaciones. Vuelve pronto — y gracias por querer apoyar. ❤️</p>
+    <p data-i18n="thanks">Gracias por creer en empleo justo y en español para nuestra comunidad.</p>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="uses_title">¿Para qué se usa tu apoyo?</h2>
+    <ul>
+      <li data-i18n="u1">Mantener la página gratis: sin cobros al trabajador, nunca.</li>
+      <li data-i18n="u2">Más vacantes locales de Soledad, Salinas y alrededores.</li>
+      <li data-i18n="u3">Nuevas herramientas: alertas, inglés laboral, derechos y más.</li>
+    </ul>
+    <p class="notice" data-i18n="note">La donación es voluntaria y no es deducible de impuestos. Donar no da ventajas en las vacantes: todos aplican en igualdad.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(() => {
+  'use strict';
+  // Enlaces de donación del dueño de JobFlow (se llenan cuando estén listos)
+  const DONATE_LINKS = [];
+  const ZELLE_NUMBER = '8312652260';
+  const I18N = {
+    es: { title:'❤️ Apoya JobFlow AI',
+      intro:'JobFlow AI es gratis para trabajadores y negocios locales, y queremos que siga así. Si esta página te ayudó a encontrar trabajo, a contratar o a conocer tus derechos, puedes apoyar con una donación de lo que puedas. Cada dólar ayuda a que siga creciendo.',
+      ways_title:'Formas de donar', soon:'Estamos activando las donaciones. Vuelve pronto — y gracias por querer apoyar. ❤️',
+      thanks:'Gracias por creer en empleo justo y en español para nuestra comunidad.',
+      uses_title:'¿Para qué se usa tu apoyo?',
+      u1:'Mantener la página gratis: sin cobros al trabajador, nunca.',
+      u2:'Más vacantes locales de Soledad, Salinas y alrededores.',
+      u3:'Nuevas herramientas: alertas, inglés laboral, derechos y más.',
+      note:'La donación es voluntaria y no es deducible de impuestos. Donar no da ventajas en las vacantes: todos aplican en igualdad.',
+      donate_with:'Donar con ',
+      progress_title:'💰 Así va el apoyo',
+      goal_text:'{total} de {goal} de meta para mantener JobFlow gratis y creciendo. ¡Gracias a cada persona que apoya!',
+      recent_title:'Apoyos recientes', anonymous:'Anónimo',
+      zelle_text:'Donar con Zelle desde tu banco: envía a este número y escribe en la nota «Donación JobFlow AI».',
+      copy_number:'Copiar número', copied:'¡Número copiado! Ábrelo en tu banco, en Zelle.',
+      venmo_text:'O donar con Venmo: busca este número en la app de Venmo y escribe en la nota «Donación JobFlow AI ❤️».',
+      venmo_copied:'¡Número copiado! Búscalo en la app de Venmo.',
+      donate_venmo:'❤️ Donar con Venmo' },
+    en: { title:'❤️ Support JobFlow AI',
+      intro:'JobFlow AI is free for workers and local businesses, and we want to keep it that way. If this page helped you find a job, hire someone, or learn your rights, you can support it with a donation of any amount. Every dollar helps it keep growing.',
+      ways_title:'Ways to donate', soon:'We are setting up donations. Check back soon — and thank you for wanting to support. ❤️',
+      thanks:'Thank you for believing in fair jobs, in Spanish and English, for our community.',
+      uses_title:'What does your support pay for?',
+      u1:'Keeping the page free: no charges to workers, ever.',
+      u2:'More local openings in Soledad, Salinas and nearby.',
+      u3:'New tools: alerts, work English, rights and more.',
+      note:'Donations are voluntary and not tax-deductible. Donating gives no advantage in job listings: everyone applies on equal footing.',
+      donate_with:'Donate with ',
+      progress_title:'💰 Support so far',
+      goal_text:'{total} of {goal} goal to keep JobFlow free and growing. Thank you to everyone who supports!',
+      recent_title:'Recent supporters', anonymous:'Anonymous',
+      zelle_text:'Donate with Zelle from your bank: send to this number and write "JobFlow AI donation" in the note.',
+      copy_number:'Copy number', copied:'Number copied! Open your bank app, in Zelle.',
+      venmo_text:'Or donate with Venmo: search this number in the Venmo app and write "JobFlow AI donation ❤️" in the note.',
+      venmo_copied:'Number copied! Search it in the Venmo app.',
+      donate_venmo:'❤️ Donate with Venmo' }
+  };
+  let uiLang = 'es';
+  try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
+  const t = k => (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k;
+  function renderLinks(){
+    const box = document.getElementById('donate-links');
+    box.replaceChildren();
+    DONATE_LINKS.forEach((link, i) => {
+      const a = document.createElement('a');
+      a.className = 'button' + (i ? ' secondary' : '');
+      a.href = link.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = '❤️ ' + t('donate_with') + link.label;
+      box.appendChild(a);
+    });
+    document.getElementById('donate-soon').hidden = DONATE_LINKS.length > 0;
+  }
+  let setUiLang = function(lang){
+    uiLang = I18N[lang] ? lang : 'es';
+    document.documentElement.lang = uiLang;
+    try { localStorage.setItem('jobflow-lang', uiLang); } catch {}
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+    renderLinks();
+  };
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+  const GOAL = 500;
+  const money = n => '$' + Number(n || 0).toLocaleString(uiLang === 'en' ? 'en-US' : 'es', { maximumFractionDigits: 0 });
+  let donations = [];
+  function renderProgress(){
+    const total = donations.reduce((s, d) => s + Number(d.amount || 0), 0);
+    document.getElementById('donate-total').textContent = money(total);
+    document.getElementById('donate-bar').style.width = Math.min(100, total / GOAL * 100) + '%';
+    document.getElementById('donate-goal').textContent =
+      t('goal_text').replace('{total}', money(total)).replace('{goal}', money(GOAL));
+    const box = document.getElementById('donate-recent');
+    box.replaceChildren();
+    if (donations.length) {
+      const h = document.createElement('h3'); h.textContent = t('recent_title'); box.appendChild(h);
+      donations.slice(0, 10).forEach(d => {
+        const row = document.createElement('div'); row.className = 'donor';
+        const name = document.createElement('span'); name.textContent = '❤️ ' + (d.name || t('anonymous'));
+        const amt = document.createElement('strong'); amt.textContent = money(d.amount);
+        row.append(name, amt); box.appendChild(row);
+      });
+    }
+  }
+  async function loadDonations(){
+    try {
+      const cfg = window.JOBFLOW_SUPABASE || {};
+      if (!cfg.url || !cfg.anonKey || !window.supabase) return;
+      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      const { data, error } = await client.from('donations')
+        .select('name,amount,created_at').order('created_at', { ascending: false }).limit(1000);
+      if (!error && Array.isArray(data)) donations = data;
+    } catch {}
+    renderProgress();
+  }
+  document.getElementById('copy-zelle').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ZELLE_NUMBER); } catch {}
+    document.getElementById('zelle-status').textContent = t('copied');
+  });
+  const _setUiLang = setUiLang;
+  setUiLang = function(lang){ _setUiLang(lang); renderProgress(); };
+  setUiLang(uiLang);
+  loadDonations();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

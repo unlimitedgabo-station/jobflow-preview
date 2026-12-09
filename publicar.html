@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1428">
+  <meta name="description" content="Publica empleos gratis en JobFlow AI para tu negocio local.">
+  <title>Publicar empleo gratis — JobFlow AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 18px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0}h2{font-size:1.25rem;margin:0 0 16px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:.92rem;font-weight:650}.field input,.field textarea,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:44px}.field textarea{min-height:90px;resize:vertical}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:42px;cursor:pointer;margin:4px 6px 4px 0}button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}button.danger{color:#fff;background:#9c3441}.button{display:inline-flex;align-items:center;font-weight:650;color:#061326;background:var(--green);border-radius:9px;padding:10px 14px;min-height:42px;text-decoration:none;margin:4px 6px 4px 0}.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}.status{min-height:1.5em;color:var(--green)}.error{color:var(--danger)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);font-size:.82rem}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}header{align-items:flex-start;flex-direction:column}}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<main class="wrap">
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <header><div><a href="./">← JobFlow AI</a><h1 data-i18n="title">Publica un empleo gratis</h1><p data-i18n="intro">¿Tienes un negocio local? Publica tu vacante en 1 minuto, sin pagar nada. Aparece al instante en JobFlow para trabajadores de tu comunidad, en español e inglés.</p></div></header>
+
+  <section class="panel" id="login-panel" hidden>
+    <h2 data-i18n="login_title">Primero crea tu cuenta gratis</h2>
+    <p data-i18n="login_text">Para publicar necesitas una cuenta (con correo o número de teléfono). Así solo tú puedes editar o pausar tus vacantes.</p>
+    <a class="button" href="./account.html" data-i18n="login_btn">Crear cuenta o iniciar sesión</a>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="form_title">Datos de la vacante</h2>
+    <form id="job-form">
+      <div class="grid">
+        <div class="field"><label for="f-company" data-i18n="f_company">Nombre del negocio *</label><input id="f-company" maxlength="160" required placeholder="Taquería La Esperanza"></div>
+        <div class="field"><label for="f-title" data-i18n="f_title">Puesto *</label><input id="f-title" maxlength="160" required placeholder="Cocinero / Cook"></div>
+        <div class="field"><label for="f-city" data-i18n="f_city">Ciudad *</label><input id="f-city" maxlength="120" required placeholder="Soledad, CA"></div>
+        <div class="field"><label for="f-modality" data-i18n="f_modality">Modalidad</label><select id="f-modality"><option value="onsite" data-i18n="m_onsite">Presencial</option><option value="hybrid" data-i18n="m_hybrid">Híbrido</option><option value="remote" data-i18n="m_remote">Remoto</option></select></div>
+        <div class="field"><label for="f-type" data-i18n="f_type">Tipo de empleo</label><select id="f-type"><option value="full-time" data-i18n="t_full">Tiempo completo</option><option value="part-time" data-i18n="t_part">Medio tiempo</option><option value="temporary" data-i18n="t_temp">Temporal / temporada</option><option value="contract" data-i18n="t_contract">Por contrato</option></select></div>
+        <div class="field"><label for="f-salary" data-i18n="f_salary">Salario (por hora o como pagues)</label><input id="f-salary" maxlength="60" placeholder="$18/hora"></div>
+        <div class="field"><label for="f-schedule" data-i18n="f_schedule">Turno / horario</label><input id="f-schedule" maxlength="120" placeholder="Lunes a viernes, 7am–3pm"></div>
+        <div class="field"><label for="f-contact" data-i18n="f_contact">Cómo aplicar: WhatsApp, teléfono, correo o enlace *</label><input id="f-contact" maxlength="200" required placeholder="831-555-0123"></div>
+      </div>
+      <div class="field"><label for="f-desc" data-i18n="f_desc">Descripción del trabajo *</label><textarea id="f-desc" maxlength="4000" required data-i18n-placeholder="f_desc_ph" placeholder="Qué va a hacer la persona, requisitos, beneficios…"></textarea></div>
+      <div class="field"><label for="f-skills" data-i18n="f_skills">Habilidades (separadas por comas)</label><input id="f-skills" maxlength="300" placeholder="cocina, trabajo en equipo, español"></div>
+      <p class="notice" data-i18n="free_note">Publicar es gratis. No cobres a los trabajadores por aplicar. JobFlow puede retirar vacantes engañosas.</p>
+      <button type="submit" id="publish-btn" data-i18n="publish">Publicar vacante gratis</button>
+      <p id="form-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel" id="mine-panel" hidden>
+    <h2 data-i18n="mine_title">Mis vacantes publicadas</h2>
+    <div id="mine-list"></div>
+  </section>
+
+  <section class="panel" id="candidates-panel" hidden>
+    <h2 data-i18n="cand_title">Candidatos de tus vacantes</h2>
+    <p class="muted" data-i18n="cand_note">Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.</p>
+    <div id="candidates-list"></div>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const I18N = {
+    es: { title:'Publica un empleo gratis', intro:'¿Tienes un negocio local? Publica tu vacante en 1 minuto, sin pagar nada. Aparece al instante en JobFlow para trabajadores de tu comunidad, en español e inglés.',
+      login_title:'Primero crea tu cuenta gratis', login_text:'Para publicar necesitas una cuenta (con correo o número de teléfono). Así solo tú puedes editar o pausar tus vacantes.', login_btn:'Crear cuenta o iniciar sesión',
+      form_title:'Datos de la vacante', f_company:'Nombre del negocio *', f_title:'Puesto *', f_city:'Ciudad *', f_modality:'Modalidad',
+      m_onsite:'Presencial', m_hybrid:'Híbrido', m_remote:'Remoto', f_type:'Tipo de empleo', t_full:'Tiempo completo', t_part:'Medio tiempo', t_temp:'Temporal / temporada', t_contract:'Por contrato',
+      f_salary:'Salario (por hora o como pagues)', f_schedule:'Turno / horario', f_contact:'Cómo aplicar: WhatsApp, teléfono, correo o enlace *',
+      f_desc:'Descripción del trabajo *', f_desc_ph:'Qué va a hacer la persona, requisitos, beneficios…', f_skills:'Habilidades (separadas por comas)',
+      free_note:'Publicar es gratis. No cobres a los trabajadores por aplicar. JobFlow puede retirar vacantes engañosas.',
+      publish:'Publicar vacante gratis', publishing:'Publicando…', published:'¡Vacante publicada! Ya aparece en JobFlow. 🎉',
+      need_login:'Primero crea tu cuenta o inicia sesión para publicar.', publish_error:'No se pudo publicar. Revisa tu sesión e inténtalo otra vez.',
+      mine_title:'Mis vacantes publicadas', mine_none:'Todavía no has publicado vacantes.', active:'Activa', paused:'Pausada',
+      pause:'Pausar', activate:'Activar', remove:'Borrar', confirm_delete:'¿Borrar esta vacante para siempre?',
+      shift_label:'Turno', apply_label:'Cómo aplicar', salary_label:'Salario',
+      contact_invalid:'Escribe un WhatsApp/teléfono válido (10 dígitos), un correo o un enlace https://.',
+      cand_title:'Candidatos de tus vacantes', cand_note:'Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.', cand_none:'Todavía no hay candidatos en tus vacantes.', cand_msg:'Mensaje privado', cand_send:'Enviar', cand_view_cv:'Ver currículum', cand_no_cv:'Sin currículum accesible', st_received:'Aplicación recibida', st_seen:'Currículum visto', st_review:'En revisión', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'No seleccionado',
+      edit:'Editar', editing:'Editando tu vacante: guarda los cambios.', updated:'¡Vacante actualizada! 🎉', cancel_edit:'Cancelar edición' },
+    en: { title:'Post a job for free', intro:'Run a local business? Post your opening in 1 minute, at no cost. It appears instantly on JobFlow for workers in your community, in Spanish and English.',
+      login_title:'First create your free account', login_text:'To post you need an account (email or phone number). That way only you can edit or pause your openings.', login_btn:'Create account or sign in',
+      form_title:'Opening details', f_company:'Business name *', f_title:'Job title *', f_city:'City *', f_modality:'Workplace',
+      m_onsite:'On-site', m_hybrid:'Hybrid', m_remote:'Remote', f_type:'Employment type', t_full:'Full-time', t_part:'Part-time', t_temp:'Temporary / seasonal', t_contract:'Contract',
+      f_salary:'Pay (per hour or however you pay)', f_schedule:'Shift / schedule', f_contact:'How to apply: WhatsApp, phone, email or link *',
+      f_desc:'Job description *', f_desc_ph:'What the person will do, requirements, benefits…', f_skills:'Skills (comma separated)',
+      free_note:'Posting is free. Do not charge workers to apply. JobFlow may remove misleading postings.',
+      publish:'Post opening for free', publishing:'Posting…', published:'Opening posted! It is live on JobFlow. 🎉',
+      need_login:'First create your account or sign in to post.', publish_error:'Could not post. Check your session and try again.',
+      mine_title:'My posted openings', mine_none:'You have not posted any openings yet.', active:'Active', paused:'Paused',
+      pause:'Pause', activate:'Activate', remove:'Delete', confirm_delete:'Delete this opening forever?',
+      shift_label:'Shift', apply_label:'How to apply', salary_label:'Pay',
+      contact_invalid:'Enter a valid WhatsApp/phone (10 digits), an email, or an https:// link.',
+      cand_title:'Candidates for your openings', cand_note:'You only see candidates for your own openings. Update their status and send private messages.', cand_none:'No candidates yet for your openings.', cand_msg:'Private message', cand_send:'Send', cand_view_cv:'View resume', cand_no_cv:'No accessible resume', st_received:'Application received', st_seen:'Resume viewed', st_review:'Under review', st_interview:'Interview', st_offer:'Offer', st_rejected:'Not selected',
+      edit:'Edit', editing:'Editing your opening: save your changes.', updated:'Opening updated! 🎉', cancel_edit:'Cancel editing' }
+  };
+  let uiLang = 'es';
+  try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
+  const t = k => (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k;
+  function setUiLang(lang){
+    uiLang = I18N[lang] ? lang : 'es';
+    document.documentElement.lang = uiLang;
+    try { localStorage.setItem('jobflow-lang', uiLang); } catch {}
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n-placeholder')]; if(v!==undefined) el.placeholder=v; });
+    renderMine();
+  }
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+
+  const safe = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let client = null, user = null, mine = [], editingId = null;
+  function status(msg, error){ const el=$('form-status'); el.textContent=msg||''; el.classList.toggle('error', Boolean(error)); }
+
+
+  const EMPLOYER_STATUSES = ['received','seen','review','interview','offer','rejected'];
+  async function loadCandidates(){
+    const panelEl = $('candidates-panel'); if(!panelEl) return;
+    if(!client || !user || !mine.length){ panelEl.hidden = true; return; }
+    const ids = mine.map(j=>j.id);
+    const { data, error } = await client.from('applications')
+      .select('id,job_id,position,company,status,employer_status,cv_path,created_at')
+      .in('job_id', ids).neq('status','saved').order('created_at',{ascending:false});
+    panelEl.hidden = false;
+    const box = $('candidates-list'); box.textContent='';
+    if(error || !data || !data.length){ box.textContent = t('cand_none'); return; }
+    data.forEach(app=>{
+      const card=document.createElement('article'); card.className='card';
+      const title=document.createElement('h3'); title.textContent=app.position||''; card.appendChild(title);
+      const meta=document.createElement('p'); meta.className='muted';
+      meta.textContent=(app.company||'')+' · '+new Date(app.created_at).toLocaleDateString(); card.appendChild(meta);
+      const sel=document.createElement('select'); sel.setAttribute('aria-label', t('cand_title'));
+      EMPLOYER_STATUSES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=t('st_'+s);if(s===(app.employer_status||'received'))o.selected=true;sel.appendChild(o);});
+      sel.addEventListener('change', async()=>{
+        await client.from('applications')
+          .update({employer_status:sel.value, employer_updated_at:new Date().toISOString()})
+          .eq('id',app.id);
+      });
+      card.appendChild(sel);
+      const viewBtn=document.createElement('button'); viewBtn.type='button'; viewBtn.className='btn btn-outline btn-small';
+      viewBtn.textContent=t('cand_view_cv');
+      viewBtn.addEventListener('click', async()=>{
+        // Safari iPhone: abrir ventana vacía sincrónicamente al tocar.
+        const win = window.open('', '_blank');
+        if(!app.cv_path){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        const { data, error } = await client.storage.from('documents')
+          .createSignedUrl(app.cv_path, 300);
+        if(error || !data || !data.signedUrl){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        try{
+          const check = await fetch(data.signedUrl, { method:'HEAD' });
+          if(!check.ok){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        }catch(e){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        if(!win){ viewBtn.textContent=t('cand_no_cv'); return; }
+        win.location.href = data.signedUrl;
+        await client.from('applications')
+          .update({employer_status:'seen', employer_updated_at:new Date().toISOString()})
+          .eq('id',app.id);
+        sel.value='seen';
+      });
+      card.appendChild(viewBtn);
+      const msg=document.createElement('input'); msg.placeholder=t('cand_msg'); msg.maxLength=2000;
+      const send=document.createElement('button'); send.type='button'; send.className='btn btn-primary btn-small';
+      send.textContent=t('cand_send');
+      send.addEventListener('click', async()=>{
+        const body=msg.value.trim(); if(!body) return;
+        const { error } = await client.from('application_messages')
+          .insert({application_id:app.id, sender_id:user.id, body});
+        if(!error) msg.value='';
+      });
+      const history=document.createElement('div'); history.className='messages';
+      client.from('application_messages').select('sender_id,body,created_at')
+        .eq('application_id',app.id).order('created_at')
+        .then(({data:msgs})=>{ (msgs||[]).forEach(m=>{
+          const line=document.createElement('p'); line.className='muted';
+          line.textContent=(m.sender_id===user.id?'Tú: ':'Candidato: ')+m.body;
+          history.appendChild(line);
+        }); });
+      card.appendChild(history);
+      card.appendChild(msg); card.appendChild(send);
+      box.appendChild(card);
+    });
+  }
+  async function init(){
+    try{
+      const config = JSON.parse(localStorage.getItem('jobflow_supabase_config_v1') || 'null');
+      if(!config || !config.url || !config.key || !window.supabase) throw new Error('no config');
+      client = window.supabase.createClient(config.url, config.key, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+      const { data } = await client.auth.getSession();
+      user = data.session ? data.session.user : null;
+    }catch{ user = null; }
+    $('login-panel').hidden = Boolean(user);
+    $('mine-panel').hidden = !user;
+    if(user) await loadMine(); await loadCandidates();
+  }
+  async function loadMine(){
+    if(!client || !user) return;
+    const { data, error } = await client.from('jobs').select('id,title,company,location,modality,employment_type,salary_min,salary_max,description,skills,url,is_active,created_at')
+      .eq('owner_id', user.id).order('created_at', { ascending:false });
+    mine = error ? [] : (data || []);
+    renderMine();
+  }
+  function renderMine(){
+    const root = $('mine-list'); if(!root) return;
+    root.replaceChildren();
+    if(!mine.length){ const p=document.createElement('p'); p.className='muted'; p.textContent=t('mine_none'); root.appendChild(p); return; }
+    for(const job of mine){
+      const div=document.createElement('div'); div.className='item';
+      div.innerHTML = `<h3>${safe(job.title)}</h3><strong>${safe(job.company)}</strong> <span class="tag">${job.is_active?t('active'):t('paused')}</span><p class="muted">${safe(job.location||'')}</p>`;
+      const row=document.createElement('div'); row.className='row';
+      const toggle=document.createElement('button'); toggle.type='button'; toggle.className='secondary';
+      toggle.textContent = job.is_active ? t('pause') : t('activate');
+      toggle.addEventListener('click', async()=>{ await client.from('jobs').update({is_active:!job.is_active}).eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
+      const del=document.createElement('button'); del.type='button'; del.className='danger'; del.textContent=t('remove');
+      del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
+      const edit=document.createElement('button'); edit.type='button'; edit.className='secondary'; edit.textContent=t('edit');
+      edit.addEventListener('click', ()=>startEdit(job));
+      row.append(edit, toggle, del); div.appendChild(row); root.appendChild(div);
+    }
+  }
+  function startEdit(job){
+    editingId = job.id;
+    $('f-company').value = job.company || ''; $('f-title').value = job.title || '';
+    $('f-city').value = job.location || ''; $('f-modality').value = job.modality || 'onsite';
+    $('f-type').value = job.employment_type || 'full-time';
+    $('f-salary').value = job.salary_min ? '$' + Number(job.salary_min).toFixed(2) + (job.salary_max ? '-$' + Number(job.salary_max).toFixed(2) : '') + '/hora' : '';
+    $('f-schedule').value = '';
+    $('f-contact').value = job.url || '';
+    $('f-desc').value = String(job.description || '').split('\n\n')[0];
+    $('f-skills').value = (job.skills || []).join(', ');
+    status(t('editing'));
+    document.getElementById('job-form').scrollIntoView({behavior:'smooth'});
+  }
+  $('job-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if(!user || !client){ status(t('need_login'), true); $('login-panel').hidden=false; $('login-panel').scrollIntoView({behavior:'smooth'}); return; }
+    const contact = $('f-contact').value.trim();
+    const salaryText = $('f-salary').value.trim();
+    const salaryNums = (salaryText.replace(/,/g,'').match(/\d+(?:\.\d+)?/g) || [])
+      .map(v => Math.round(parseFloat(v) * 100) / 100).filter(Number.isFinite);
+    const salaryMin = salaryNums.length ? Math.min(...salaryNums) : NaN;
+    const salaryMax = salaryNums.length > 1 ? Math.max(...salaryNums) : NaN;
+    let url = null;
+    if(/^https?:\/\//i.test(contact)) url = contact;
+    else {
+      const digits = contact.replace(/\D/g,'');
+      if(digits.length >= 10) url = 'https://wa.me/' + (digits.length===10 ? '1'+digits : digits);
+      else if(contact.includes('@')) url = 'mailto:' + contact;
+    }
+    if(!url){ status(t('contact_invalid'), true); $('f-contact').focus(); return; }
+    const extra = [];
+    if(salaryText) extra.push(t('salary_label')+': '+salaryText);
+    if($('f-schedule').value.trim()) extra.push(t('shift_label')+': '+$('f-schedule').value.trim());
+    extra.push(t('apply_label')+': '+contact);
+    const payload = {
+      owner_id: user.id,
+      title: $('f-title').value.trim().slice(0,160),
+      company: $('f-company').value.trim().slice(0,160),
+      location: $('f-city').value.trim().slice(0,120),
+      modality: $('f-modality').value,
+      employment_type: $('f-type').value,
+      salary_min: Number.isFinite(salaryMin) ? salaryMin : null,
+      salary_max: Number.isFinite(salaryMax) ? salaryMax : null,
+      currency: 'USD',
+      description: ($('f-desc').value.trim().slice(0,3400) + '\n\n' + extra.join('\n')).slice(0,4000),
+      skills: $('f-skills').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,20),
+      url, is_active: true
+    };
+    const btn = $('publish-btn'); btn.disabled = true; status(t('publishing'));
+    try{
+      const { error } = editingId
+        ? await client.from('jobs').update(payload).eq('id', editingId).eq('owner_id', user.id)
+        : await client.from('jobs').insert(payload);
+      if(error) throw error;
+      status(editingId ? t('updated') : t('published'));
+      editingId = null;
+      e.target.reset();
+      await loadMine(); await loadCandidates();
+      $('mine-panel').scrollIntoView({behavior:'smooth'});
+    }catch(err){ status(t('publish_error'), true); }
+    finally{ btn.disabled = false; }
+  });
+  setUiLang(uiLang);
+  init();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1428">
+  <meta name="description" content="Inglés útil para el trabajo con audio: frases para buscar empleo, en el trabajo, pago y emergencias.">
+  <title>Inglés útil para el trabajo — JobFlow AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 56px}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0;line-height:1.2}h2{font-size:1.25rem;margin:0 0 14px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.phrase{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.phrase:first-of-type{border-top:0}.phrase .en{font-weight:700;font-size:1.05rem}.phrase .es{color:var(--muted)}.phrase .pron{color:#7f93bd;font-size:.9rem;font-style:italic}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{background:#0d1b34;color:var(--text);border:1px solid var(--line)}.chip[aria-pressed="true"]{background:var(--green);color:#061326}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}}
+  </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<main class="wrap">
+  <header><a href="./">← JobFlow AI</a><h1>🗣️ Inglés útil para el trabajo</h1><p>Frases que sí se usan para conseguir y mantener un empleo. Toca <strong>🔊 Escuchar</strong>, repítela en voz alta y úsala con confianza. También puedes enseñar la pantalla si te trabas.</p></header>
+  <div class="chips" id="cats" role="group" aria-label="Categorías"></div>
+  <section class="panel"><h2 id="cat-title"></h2><div id="phrases"></div></section>
+  <p class="notice">Consejo: practica 5 frases al día. En la entrevista, una sonrisa y estas frases valen más que inglés perfecto.</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const CATS = [
+    ['buscar', '🔎 Buscar trabajo', [
+      ['Are you hiring?', '¿Están contratando?', 'ar yu jáiring'],
+      ['I am looking for a job.', 'Estoy buscando trabajo.', 'ai am lúking for a yab'],
+      ['Can I fill out an application?', '¿Puedo llenar una solicitud?', 'can ai fil aut an aplikéishon'],
+      ['I have experience in this work.', 'Tengo experiencia en este trabajo.', 'ai jav expíriens in dis uork'],
+      ['I can start tomorrow.', 'Puedo empezar mañana.', 'ai can start tumórrou'],
+      ['I am available on weekends.', 'Estoy disponible los fines de semana.', 'ai am avéilabol on uíkends'],
+      ['Here is my resume.', 'Aquí está mi currículum.', 'jir is mai résume'],
+      ['When can I start?', '¿Cuándo puedo empezar?', 'uen can ai start'],
+      ['Thank you for your time.', 'Gracias por su tiempo.', 'zank yu for yor táim']
+    ]],
+    ['entrevista', '🤝 En la entrevista', [
+      ['My name is…', 'Mi nombre es…', 'mai néim is'],
+      ['I am a hard worker.', 'Soy muy trabajador(a).', 'ai am a jard uórker'],
+      ['I learn fast.', 'Aprendo rápido.', 'ai lern fast'],
+      ['I work well with a team.', 'Trabajo bien en equipo.', 'ai uork uel uiz a tim'],
+      ['I have my own transportation.', 'Tengo mi propio transporte.', 'ai jav mai oun transportéishon'],
+      ['How much does it pay per hour?', '¿Cuánto pagan por hora?', 'jau mach das it pei per áuer'],
+      ['What are the hours?', '¿Cuál es el horario?', 'uat ar di áuers']
+    ]],
+    ['trabajo', '🛠️ En el trabajo', [
+      ['What do I do first?', '¿Qué hago primero?', 'uat du ai du ferst'],
+      ['Can you show me how?', '¿Me puede enseñar cómo?', 'can yu shou mi jau'],
+      ['I understand.', 'Entiendo.', 'ai onderstánd'],
+      ['I don\'t understand. Can you repeat that, please?', 'No entiendo. ¿Puede repetirlo, por favor?', 'ai dont onderstánd. can yu ripít dat, plis'],
+      ['I finished.', 'Ya terminé.', 'ai fínisht'],
+      ['I need help, please.', 'Necesito ayuda, por favor.', 'ai nid jelp, plis'],
+      ['Where is the bathroom?', '¿Dónde está el baño?', 'uer is da bázrum'],
+      ['I am going on my break.', 'Voy a mi descanso.', 'ai am góing on mai breik']
+    ]],
+    ['pago', '💵 Pago y horario', [
+      ['When is payday?', '¿Cuándo es día de pago?', 'uen is péidei'],
+      ['I think my check is missing hours.', 'Creo que a mi cheque le faltan horas.', 'ai zink mai chek is mísing áuers'],
+      ['Can I get more hours?', '¿Puedo tener más horas?', 'can ai get mor áuers'],
+      ['I cannot work that day.', 'No puedo trabajar ese día.', 'ai cánot uork dat dei'],
+      ['I am sick today.', 'Estoy enfermo(a) hoy.', 'ai am sik tudéi'],
+      ['I will be late today.', 'Llegaré tarde hoy.', 'ai uil bi leit tudéi']
+    ]],
+    ['emergencia', '🚨 Emergencias', [
+      ['I got hurt at work.', 'Me lastimé en el trabajo.', 'ai got jert at uork'],
+      ['I need a doctor.', 'Necesito un doctor.', 'ai nid a dóctor'],
+      ['Call 911, please.', 'Llame al 911, por favor.', 'col nain uan uan, plis'],
+      ['It is an emergency.', 'Es una emergencia.', 'it is an eméryensi']
+    ]]
+  ];
+  let current = CATS[0];
+  const catsBox = document.getElementById('cats');
+  const title = document.getElementById('cat-title');
+  const box = document.getElementById('phrases');
+  function speak(text){
+    if (!('speechSynthesis' in window)) {
+      alert('Tu navegador no puede leer en voz alta. Lee la frase con la pronunciación escrita.');
+      return;
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(text.replace('…',''));
+      u.lang = 'en-US'; u.rate = 0.85;
+      const voice = speechSynthesis.getVoices().find(v => /^en[-_]/i.test(v.lang));
+      if (voice) u.voice = voice;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+  function render(){
+    catsBox.replaceChildren();
+    CATS.forEach(cat => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = cat[1];
+      b.setAttribute('aria-pressed', cat === current ? 'true' : 'false');
+      b.addEventListener('click', () => { current = cat; render(); });
+      catsBox.appendChild(b);
+    });
+    title.textContent = current[1];
+    box.replaceChildren();
+    current[2].forEach(([en, es, pron]) => {
+      const row = document.createElement('div'); row.className = 'phrase';
+      const left = document.createElement('div');
+      const enEl = document.createElement('div'); enEl.className = 'en'; enEl.textContent = en;
+      const esEl = document.createElement('div'); esEl.className = 'es'; esEl.textContent = es;
+      const pronEl = document.createElement('div'); pronEl.className = 'pron'; pronEl.textContent = 'Se dice: ' + pron;
+      left.append(enEl, esEl, pronEl);
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = '🔊 Escuchar';
+      btn.setAttribute('aria-label', 'Escuchar: ' + en);
+      btn.addEventListener('click', () => speak(en));
+      row.append(left, btn);
+      box.appendChild(row);
+    });
+  }
+  render();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
