@@ -275,7 +275,7 @@
       e.target.reset();
       await loadMine(); await loadCandidates();
       $('mine-panel').scrollIntoView({behavior:'smooth'});
-    }catch(err){ status(t('publish_error'), true); }
+    }catch(err){ status(t('publish_error')+' ('+((err&&err.message)||err)+')', true); }
     finally{ btn.disabled = false; }
   });
   setUiLang(uiLang);
