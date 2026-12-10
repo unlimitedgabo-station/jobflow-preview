@@ -28,6 +28,32 @@
     <div class="field"><label for="language" data-i18n="language_label">Idioma</label><select id="language"><option value="es">Español</option><option value="en">English</option></select></div>
     <h2 id="question" aria-live="polite"></h2>
     <div class="field"><label for="answer" data-i18n="answer_label">Tu respuesta</label><p class="muted" id="answer-help"></p><div class="row" id="answer-chips"></div><textarea id="answer" maxlength="5000" data-i18n-placeholder="answer_ph" placeholder="Responde con tus propias palabras. En preguntas conductuales, intenta explicar la situación, tu responsabilidad, las acciones que tomaste y el resultado."></textarea></div>
+    <div class="row">
+      <button type="button" id="voice-record" class="secondary">🎤 Grabar mi respuesta</button>
+      <audio id="voice-play" controls hidden></audio>
+    </div>
+    <script>
+    (function(){
+      var btn = document.getElementById('voice-record');
+      var audio = document.getElementById('voice-play');
+      var rec = null, chunks = [];
+      btn.addEventListener('click', async function(){
+        if (rec && rec.state === 'recording') { rec.stop(); btn.textContent = '🎤 Grabar mi respuesta'; return; }
+        try {
+          var stream = await navigator.mediaDevices.getUserMedia({audio:true});
+          rec = new MediaRecorder(stream); chunks = [];
+          rec.ondataavailable = function(e){ chunks.push(e.data); };
+          rec.onstop = function(){
+            stream.getTracks().forEach(function(t){ t.stop(); });
+            audio.src = URL.createObjectURL(new Blob(chunks, {type: rec.mimeType || 'audio/mp4'}));
+            audio.hidden = false;
+          };
+          rec.start(); btn.textContent = '⏹️ Detener grabación';
+        } catch(e) { btn.textContent = '🎤 Micrófono no disponible'; }
+      });
+    })();
+    </script>
+
     <div class="row"><button id="review" type="button" data-i18n="review_btn">Revisar respuesta</button><button id="next" class="secondary" type="button" data-i18n="next_btn">Siguiente pregunta</button><button id="save" class="secondary" type="button" data-i18n="save_btn">Guardar sesión</button></div>
     <section id="feedback" class="feedback" hidden aria-live="polite"></section>
     <p id="save-status" class="status" role="status"></p>
