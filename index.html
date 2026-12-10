@@ -1517,6 +1517,8 @@
 
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* sin almacenamiento */ }
 
+    if (typeof showHeroProfile === "function") { showHeroProfile(); }
+    if (typeof renderProcess === "function") { renderProcess(); }
     if (typeof renderApps === "function") { renderApps(); }
     if (typeof renderJobFeed === "function" && jobFeed.length) { renderJobFeed(); }
     if (typeof renderCv === "function") { renderCvForm(); renderCv(); }
