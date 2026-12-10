@@ -1158,7 +1158,7 @@
       trade_cleaning: "🧹 Limpieza", trade_construction: "🔨 Construcción", trade_sales: "🛒 Ventas y tienda",
       trade_support: "📞 Servicio al cliente", trade_office: "💻 Oficina y tecnología",
       filter_noexp: "Sin experiencia", filter_now: "Contratación inmediata", filter_full: "Tiempo completo",
-      filter_part: "Medio tiempo", filter_salary: "Salario visible", filter_season: "🌾 Temporal / temporada", filter_second: "🌱 Segunda oportunidad",
+      filter_part: "Medio tiempo", filter_salary: "Salario visible", filter_season: "🌾 Temporal / temporada", filter_week: "🆕 Solo esta semana", filter_morning: "🌅 Turno de mañana", filter_weekend: "📅 Fin de semana", filter_second: "🌱 Segunda oportunidad",
       jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
       jobs_count: "{n} vacante(s)",
       jobs_show_more: "Ver más oportunidades",
@@ -1381,7 +1381,7 @@
       trade_cleaning: "🧹 Cleaning", trade_construction: "🔨 Construction", trade_sales: "🛒 Sales & retail",
       trade_support: "📞 Customer service", trade_office: "💻 Office & tech",
       filter_noexp: "No experience", filter_now: "Hiring immediately", filter_full: "Full-time",
-      filter_part: "Part-time", filter_salary: "Pay shown", filter_season: "🌾 Temporary / seasonal", filter_second: "🌱 Second chance",
+      filter_part: "Part-time", filter_salary: "Pay shown", filter_season: "🌾 Temporary / seasonal", filter_week: "🆕 This week only", filter_morning: "🌅 Morning shift", filter_weekend: "📅 Weekend", filter_second: "🌱 Second chance",
       jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
       jobs_count: "{n} opening(s)",
       jobs_show_more: "Show more opportunities",
@@ -2019,6 +2019,9 @@
     ["part", "filter_part", ["part-time","part time","medio tiempo"]],
     ["salary", "filter_salary", null],
     ["season", "filter_season", ["temporal","temporary","temporada","seasonal","season","cosecha","harvest","temp-to-hire","contrato","contract"]],
+    ["week", "filter_week", null],
+    ["morning", "filter_morning", ["turno de manana","morning shift","primer turno","first shift","day shift","turno de dia"]],
+    ["weekend", "filter_weekend", ["fin de semana","weekend","sabado","saturday","domingo","sunday"]],
     ["second", "filter_second", ["segunda oportunidad","second chance","fair chance","reentry","background friendly","sin importar tu pasado","all backgrounds"]]
   ];
   var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
@@ -2039,6 +2042,7 @@
     return JOB_FILTERS.every(function (f) {
       if (!jobFilterSet[f[0]]) { return true; }
       if (f[0] === "salary") { return Boolean(job.salary); }
+      if (f[0] === "week") { return job.date ? (Date.now() - Date.parse(job.date)) < 7*86400000 : false; }
       if (f[0] === "full" || f[0] === "part") {
         var typeHay = normalizeText(job.type || "") + " " + hay;
         return f[2].some(function (k) { return typeHay.indexOf(normalizeText(k)) >= 0; });
