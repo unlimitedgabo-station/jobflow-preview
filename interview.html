@@ -24,10 +24,10 @@
   <section class="panel" id="config-panel"><h2 data-i18n="connection">Conexión</h2><p id="connection-message" class="muted" data-i18n="checking">Comprobando configuración de Supabase…</p><p id="connection-error" class="status error" role="status"></p><a href="./account.html" data-i18n="account_link">Configurar cuenta / iniciar sesión</a></section>
   <section class="panel" id="practice-panel">
     <div class="row"><span class="tag" id="progress">Pregunta 1</span><span class="tag" id="category">Conductual</span></div>
-    <div class="field"><label for="role" data-i18n="role_label">Puesto objetivo</label><input id="role" maxlength="160" data-i18n-placeholder="role_ph" placeholder="Ej. Analista de datos"></div>
+    <div class="field"><label for="role" data-i18n="role_label">Puesto objetivo</label><input id="role" maxlength="160" data-i18n-placeholder="role_ph" placeholder="Ej. Cocinero, empacador, limpieza…"><p class="muted" id="role-help"></p><div class="row" id="role-chips"></div></div>
     <div class="field"><label for="language" data-i18n="language_label">Idioma</label><select id="language"><option value="es">Español</option><option value="en">English</option></select></div>
     <h2 id="question" aria-live="polite"></h2>
-    <div class="field"><label for="answer" data-i18n="answer_label">Tu respuesta</label><textarea id="answer" maxlength="5000" data-i18n-placeholder="answer_ph" placeholder="Responde con tus propias palabras. En preguntas conductuales, intenta explicar la situación, tu responsabilidad, las acciones que tomaste y el resultado."></textarea></div>
+    <div class="field"><label for="answer" data-i18n="answer_label">Tu respuesta</label><p class="muted" id="answer-help"></p><div class="row" id="answer-chips"></div><textarea id="answer" maxlength="5000" data-i18n-placeholder="answer_ph" placeholder="Responde con tus propias palabras. En preguntas conductuales, intenta explicar la situación, tu responsabilidad, las acciones que tomaste y el resultado."></textarea></div>
     <div class="row"><button id="review" type="button" data-i18n="review_btn">Revisar respuesta</button><button id="next" class="secondary" type="button" data-i18n="next_btn">Siguiente pregunta</button><button id="save" class="secondary" type="button" data-i18n="save_btn">Guardar sesión</button></div>
     <section id="feedback" class="feedback" hidden aria-live="polite"></section>
     <p id="save-status" class="status" role="status"></p>
@@ -43,7 +43,7 @@
     es: { title:'Práctica de entrevistas', intro:'Ensaya tus respuestas, recibe una guía para mejorarlas y guarda las sesiones en tu cuenta.',
       notice:'La evaluación es una ayuda local basada en estructura y claridad; no utiliza IA ni predice decisiones de contratación. Evita incluir información personal sensible en tus respuestas.',
       connection:'Conexión', checking:'Comprobando configuración de Supabase…', account_link:'Configurar cuenta / iniciar sesión',
-      role_label:'Puesto objetivo', role_ph:'Ej. Analista de datos', language_label:'Idioma', answer_label:'Tu respuesta',
+      role_label:'Puesto objetivo', role_ph:'Ej. Cocinero, empacador, limpieza…', role_help:'¿No sabes cómo describir lo que sabes hacer? Toca una opción:', language_label:'Idioma', answer_label:'Tu respuesta', answer_help:'¿No sabes cómo empezar? Toca una frase y complétala con tus palabras:',
       answer_ph:'Responde con tus propias palabras. En preguntas conductuales, intenta explicar la situación, tu responsabilidad, las acciones que tomaste y el resultado.',
       review_btn:'Revisar respuesta', next_btn:'Siguiente pregunta', save_btn:'Guardar sesión', history_title:'Respuestas guardadas',
       connected_as:'Conectado como ', need_config:'Primero conecta Supabase desde la página de cuenta.',
@@ -55,7 +55,7 @@
     en: { title:'Interview practice', intro:'Rehearse your answers, get guidance to improve them, and save your sessions to your account.',
       notice:'The feedback is a local aid based on structure and clarity; it does not use AI or predict hiring decisions. Avoid including sensitive personal information in your answers.',
       connection:'Connection', checking:'Checking Supabase configuration…', account_link:'Set up account / sign in',
-      role_label:'Target role', role_ph:'E.g. Data analyst', language_label:'Language', answer_label:'Your answer',
+      role_label:'Target role', role_ph:'E.g. Cook, packer, cleaning…', role_help:'Not sure how to describe what you can do? Tap an option:', language_label:'Language', answer_label:'Your answer', answer_help:'Not sure how to start? Tap a phrase and finish it in your own words:',
       answer_ph:'Answer in your own words. For behavioral questions, explain the situation, your responsibility, the actions you took, and the result.',
       review_btn:'Review answer', next_btn:'Next question', save_btn:'Save session', history_title:'Saved answers',
       connected_as:'Connected as ', need_config:'First connect Supabase from the account page.',
@@ -75,6 +75,18 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n-placeholder')]; if(v!==undefined) el.setAttribute('placeholder',v); });
     document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
     try{ localStorage.setItem('jobflow-lang', uiLang); }catch{}
+
+    const roles = uiLang==='en' ? ['Field worker', 'Packer', 'Forklift operator', 'Cook', 'Dishwasher', 'Server', 'Cleaning', 'Construction', 'Cashier', 'Sales', 'Customer service', 'Delivery driver', 'Caregiver', 'General helper'] : ['Trabajador de campo', 'Empacador', 'Operador de montacargas', 'Cocinero', 'Lavaplatos', 'Mesero', 'Limpieza', 'Construcción', 'Cajero', 'Ventas', 'Servicio al cliente', 'Chofer repartidor', 'Cuidador', 'Ayudante general'];
+    $('role-help').textContent = t('role_help');
+    const chips = $('role-chips'); chips.replaceChildren();
+    roles.forEach(r=>{ const b=document.createElement('button'); b.type='button'; b.className='secondary'; b.textContent=r;
+      b.addEventListener('click',()=>{ $('role').value=r; $('role').focus(); }); chips.appendChild(b); });
+
+    const starters = uiLang==='en' ? ['In my previous job I…', 'One time it happened that…', 'My responsibility was…', 'What I did was…', 'The result was…', 'I learned to…', 'I am good at…', 'I work well in a team because…', 'I always arrive on time and…'] : ['En mi trabajo anterior yo…', 'Una vez pasó que…', 'Mi responsabilidad era…', 'Lo que hice fue…', 'El resultado fue…', 'Aprendí a…', 'Soy bueno para…', 'Trabajo bien en equipo porque…', 'Siempre llego a tiempo y…'];
+    $('answer-help').textContent = t('answer_help');
+    const achips = $('answer-chips'); achips.replaceChildren();
+    starters.forEach(r=>{ const b=document.createElement('button'); b.type='button'; b.className='secondary'; b.textContent=r;
+      b.addEventListener('click',()=>{ const a=$('answer'); a.value=(a.value.trim()?a.value.trim()+' ':'')+r.replace('…',' '); a.focus(); }); achips.appendChild(b); });
     const sel = $('language');
     if (sel && sel.value !== uiLang) { sel.value = uiLang; if (!$('practice-panel').hidden) renderQuestion(); }
   }

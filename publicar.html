@@ -27,6 +27,9 @@
 
   <section class="panel">
     <h2 data-i18n="form_title">Datos de la vacante</h2>
+    <div class="field"><label for="flyer-file">📸 ¿Tienes foto de un volante de empleo? Súbela y llenamos el formulario solos</label>
+    <input type="file" id="flyer-file" accept="image/*">
+    <p class="muted" id="flyer-status"></p></div>
     <form id="job-form">
       <div class="grid">
         <div class="field"><label for="f-company" data-i18n="f_company">Nombre del negocio *</label><input id="f-company" maxlength="160" required placeholder="Taquería La Esperanza"></div>
@@ -213,8 +216,52 @@
       del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
       const edit=document.createElement('button'); edit.type='button'; edit.className='secondary'; edit.textContent=t('edit');
       edit.addEventListener('click', ()=>startEdit(job));
-      row.append(edit, toggle, del); div.appendChild(row); root.appendChild(div);
+      const flyer=document.createElement('button'); flyer.type='button'; flyer.className='secondary'; flyer.textContent='🎨 Volante con QR';
+      flyer.addEventListener('click', ()=>makeFlyer(job));
+      row.append(edit, toggle, flyer, del); div.appendChild(row); root.appendChild(div);
     }
+  }
+
+  async function makeFlyer(job){
+    const c = document.createElement('canvas'); c.width = 900; c.height = 1200;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0,0,900,1200);
+    g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#0f172a');
+    x.fillStyle = g; x.fillRect(0,0,900,1200);
+    x.fillStyle = '#f97316'; x.fillRect(0,0,900,26);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center';
+    x.font = '900 92px system-ui, sans-serif';
+    x.fillText('¡ESTAMOS', 450, 170); x.fillText('CONTRATANDO!', 450, 272);
+    x.font = '800 58px system-ui, sans-serif'; x.fillStyle = '#7dd3fc';
+    x.fillText(String(job.title||'').slice(0,26).toUpperCase(), 450, 390);
+    x.font = '600 44px system-ui, sans-serif'; x.fillStyle = '#ffffff';
+    x.fillText(String(job.company||'').slice(0,32), 450, 465);
+    x.fillText(String(job.location||''), 450, 530);
+    if (job.salary_min) {
+      x.fillStyle = '#f97316';
+      const label = '$' + Number(job.salary_min).toFixed(2) + '/HORA';
+      x.beginPath(); x.roundRect(280, 575, 340, 78, 39); x.fill();
+      x.fillStyle = '#ffffff'; x.font = '800 44px system-ui, sans-serif';
+      x.fillText(label, 450, 628);
+    }
+    const url = 'https://unlimitedgabo-station.github.io/jobflow-ai/#jobs';
+    const qr = new Image(); qr.crossOrigin = 'anonymous';
+    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(url);
+    await new Promise(r => { qr.onload = r; qr.onerror = r; });
+    x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(290, 700, 320, 320, 24); x.fill();
+    if (qr.complete && qr.naturalWidth) x.drawImage(qr, 300, 710, 300, 300);
+    x.fillStyle = '#ffffff'; x.font = '700 40px system-ui, sans-serif';
+    x.fillText('Escanea y aplica gratis', 450, 1090);
+    x.font = '600 34px system-ui, sans-serif'; x.fillStyle = '#7dd3fc';
+    x.fillText('JobFlow AI · Empleo para nuestra comunidad', 450, 1145);
+    c.toBlob(async blob => {
+      const file = new File([blob], 'volante-jobflow.png', {type:'image/png'});
+      if (navigator.canShare && navigator.canShare({files:[file]})) {
+        try { await navigator.share({files:[file], title:'¡Estamos contratando!'}); return; } catch(e){}
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'volante-jobflow.png'; a.click();
+    }, 'image/png');
   }
   function startEdit(job){
     editingId = job.id;
@@ -229,6 +276,37 @@
     status(t('editing'));
     document.getElementById('job-form').scrollIntoView({behavior:'smooth'});
   }
+
+  $('flyer-file').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const st = $('flyer-status');
+    st.textContent = 'Leyendo la foto… puede tardar unos segundos.';
+    try {
+      if (!window.Tesseract) {
+        await new Promise((res, rej) => { const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+      }
+      const out = await window.Tesseract.recognize(file, 'spa+eng');
+      const text = (out && out.data && out.data.text) || '';
+      const phone = text.match(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/);
+      const email = text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+      const salary = text.match(/\$\s?\d+(?:\.\d{2})?\s?(?:\/|per\s)?\s?(?:hr|hora|hour)?/i);
+      const cities = ['Soledad','Salinas','Gonzales','Greenfield','King City','Monterey','Watsonville','Gilroy','Hollister','Seaside','Marina'];
+      const city = cities.find(c => new RegExp(c, 'i').test(text));
+      if (phone || email) $('f-contact').value = (phone ? phone[0] : email[0]);
+      if (salary) $('f-salary').value = salary[0].replace(/\s+/g,'') + '/hora';
+      if (city) $('f-city').value = city + ', CA';
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+      const titleLine = lines.find(l => /hiring|contratando|se busca|warehouse|cocinero|cook|driver|chofer|limpieza|cleaning|empacador|packer|campo|field/i.test(l) && !/we.re hiring|estamos contratando/i.test(l));
+      if (titleLine && !$('f-title').value) $('f-title').value = titleLine.slice(0, 80);
+      if (text.trim() && !$('f-desc').value) $('f-desc').value = text.trim().slice(0, 1500);
+      st.textContent = '✅ Foto leída. Revisa los datos, corrige lo que haga falta y publica.';
+    } catch (err) {
+      st.textContent = 'No se pudo leer la foto. Llena el formulario a mano, por favor.';
+    }
+  });
   $('job-form').addEventListener('submit', async e => {
     e.preventDefault();
     if(!user || !client){ status(t('need_login'), true); $('login-panel').hidden=false; $('login-panel').scrollIntoView({behavior:'smooth'}); return; }

@@ -371,6 +371,22 @@
   .card p { color: var(--muted); }
   .card .btn { margin-top: auto; align-self: flex-start; }
   .job-feed { display: grid; gap: 16px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .cat-tile { border-radius: 18px; padding: 18px; min-height: 96px; color: #fff; text-decoration: none;
+    display: flex; flex-direction: column; justify-content: flex-end; font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+  .cat-tile span { font-size: 1.6rem; margin-bottom: auto; }
+  .tab-bar { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 50;
+    display: flex; justify-content: space-around; background: rgba(15,23,42,.92); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 8px 4px; }
+  .tab-bar a { color: #cbd5e1; text-decoration: none; font-size: .72rem; text-align: center; padding: 4px 8px; border-radius: 999px; }
+  .tab-bar a b { display: block; font-size: 1.25rem; }
+  body { padding-bottom: 92px; }
+
+  .job-feed.compact { gap: 8px; }
+  .job-feed.compact .job-card { padding: 10px 14px; }
+  .job-feed.compact .job-card h3 { font-size: 1rem; margin: 2px 0; }
+  .job-feed.compact .job-card p { margin: 2px 0; }
+  #job-modes { position: sticky; top: 64px; z-index: 5; background: var(--bg, #0b1220); padding: 8px 0; }
   @media (min-width: 700px) { .job-feed { grid-template-columns: 1fr 1fr; } }
   .job-card .company { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
   .hero-upload { margin-top: 22px; text-align: left; }
@@ -561,6 +577,7 @@
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
 <body>
@@ -602,17 +619,16 @@
       <h1 id="dash-greeting" data-i18n="dash_hello">¡Hola! 👋</h1>
       <p class="muted" id="dash-progress-text" data-i18n="dash_progress_hint">Sube tu currículum para completar tu perfil.</p>
       <div class="progress" aria-hidden="true"><div id="dash-progress-bar" style="width:0%"></div></div>
-      <div class="dash-grid">
-        <a class="card dash-tile" href="#jobs"><span class="dash-icon">🔎</span><strong data-i18n="dash_search">Buscar trabajo</strong></a>
-        <a class="card dash-tile" href="#hero-upload"><span class="dash-icon">📄</span><strong data-i18n="dash_resume">Mi currículum</strong></a>
-        <a class="card dash-tile" href="./interview.html"><span class="dash-icon">🎤</span><strong data-i18n="dash_interview">Practicar entrevistas</strong></a>
-        <a class="card dash-tile" href="./publicar.html"><span class="dash-icon">🏢</span><strong data-i18n="dash_post">Publicar vacante</strong></a>
-      </div>
-      <div class="job-actions">
-        <a class="btn btn-outline btn-small" href="./account.html" data-i18n="dash_account">Mi cuenta</a>
-        <a class="btn btn-outline btn-small" href="./perfil.html" data-i18n="dash_profile">Mi perfil</a>
-        <a class="btn btn-outline btn-small" href="#tracker" data-i18n="dash_apps">Mis solicitudes</a>
-        <a class="btn btn-outline btn-small" href="#tools" data-i18n="dash_tools">Herramientas</a>
+      
+      <div class="cat-grid">
+        <a class="cat-tile" style="background:linear-gradient(135deg,#2563eb,#1e40af)" href="#jobs"><span>🔎</span><b data-i18n="cat_search">Buscar empleo</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#f97316,#dc2626)" href="#hero-upload"><span>📄</span><b data-i18n="cat_resume">Mi currículum</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#7c3aed,#db2777)" href="./interview.html"><span>🎤</span><b data-i18n="cat_interview">Entrevistas</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#059669,#0d9488)" href="./publicar.html"><span>🏢</span><b data-i18n="cat_post">Publicar vacante</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#0891b2,#2563eb)" href="#eventos"><span>🎪</span><b data-i18n="cat_fairs">Ferias de empleo</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#d97706,#f59e0b)" href="#recursos"><span>🤝</span><b data-i18n="cat_support">Programas de apoyo</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#db2777,#9333ea)" href="#bolsa"><span>📬</span><b data-i18n="cat_pool">Bolsa de talento</b></a>
+        <a class="cat-tile" style="background:linear-gradient(135deg,#16a34a,#65a30d)" href="./derechos.html"><span>💵</span><b data-i18n="cat_rights">Mis derechos</b></a>
       </div>
     </div>
   </section>
@@ -636,27 +652,6 @@
         </div>
       </div>
 
-      <div class="board" aria-labelledby="board-title">
-        <div class="board-head">
-          <h2 id="board-title" data-i18n="board_title">Así organizarás tus solicitudes</h2>
-          <span class="tag" data-i18n="board_sample">Ejemplo</span>
-        </div>
-        <div class="cols">
-          <div class="col">
-            <h3><span class="dot"></span><span data-i18n="col_saved">Guardadas</span></h3>
-            <div class="job"><span data-i18n="job_sales">Ventas</span><small data-i18n="company_a">Empresa A</small></div>
-            <div class="job"><span data-i18n="job_support">Soporte</span><small data-i18n="company_b">Empresa B</small></div>
-          </div>
-          <div class="col">
-            <h3><span class="dot"></span><span data-i18n="col_interview">Entrevista</span></h3>
-            <div class="job"><span data-i18n="job_design">Diseño</span><small data-i18n="company_c">Empresa C</small></div>
-          </div>
-          <div class="col col-offer">
-            <h3><span class="dot"></span><span data-i18n="col_offer">Oferta</span></h3>
-            <div class="job"><span data-i18n="job_support">Soporte</span><small data-i18n="company_d">Empresa D</small></div>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -729,11 +724,17 @@
         <h2 id="jobs-title">Vacantes recientes</h2>
         <p data-i18n="jobs_intro">Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.</p>
       </div>
+      <p class="muted">🏠 Hecho en Soledad, California, para trabajadores y negocios de nuestra comunidad. Gratis siempre para quien busca trabajo.</p>
       <div id="jobs-alert"></div>
       <div class="field"><label for="job-search" data-i18n="jobs_search_label">Buscar por puesto, negocio o ciudad</label><input id="job-search" type="search" data-i18n-placeholder="jobs_search_ph" placeholder="Ej. cocinero, almacén, Salinas…"></div>
+      <div class="chips" id="job-modes" role="group" aria-label="Tipo de trabajo"></div>
+      <div class="chips" id="job-cities" role="group" aria-label="Ciudades"></div>
+      <div class="chips" id="job-external"></div>
       <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
       <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
+      <div class="chips"><button type="button" class="chip" id="view-toggle" data-i18n="view_compact">☰ Vista compacta</button><button type="button" class="chip" id="map-toggle" data-i18n="map_view">🗺️ Ver mapa de empleos</button></div>
+      <div id="jobs-map" style="height:380px;border-radius:16px;margin:12px 0" hidden></div>
       <div class="job-feed" id="job-feed"></div>
       <div class="jobs-more">
         <button type="button" class="btn btn-outline" id="jobs-show-more" data-i18n="jobs_show_more">Ver más oportunidades</button>
@@ -743,6 +744,90 @@
     </div>
   </section>
 
+
+  <section class="section" id="eventos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="ev_title">🎪 Ferias y eventos de empleo</h2>
+        <p data-i18n="ev_intro">Conoce empleadores cara a cara cerca de ti. Guarda la fecha y te recordamos al abrir JobFlow.</p>
+      </div>
+      <div class="chips">
+        <a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=feria+de+empleo+job+fair+Salinas+Soledad+CA" data-i18n="ev_near">🔎 Ferias cerca de Salinas y Soledad ↗</a>
+        <a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.eventbrite.com/d/ca--salinas/job-fair/">Eventbrite: job fairs ↗</a>
+        <a class="chip" target="_blank" rel="noopener noreferrer" href="https://edd.ca.gov/en/jobs_and_training/">EDD California: empleo y capacitación ↗</a>
+      </div>
+      <div class="field"><label for="event-name" data-i18n="ev_save">¿Te invitaron a una feria o entrevista? Guárdala aquí</label>
+      <input id="event-name" maxlength="120" placeholder="Ej. Feria de empleo en Salinas"></div>
+      <div class="field"><label for="event-when" data-i18n="ev_when">Fecha y hora</label>
+      <input id="event-when" type="datetime-local"></div>
+      <div class="field"><label for="event-where" data-i18n="ev_where">Lugar</label>
+      <input id="event-where" maxlength="160" placeholder="Ej. 344 Salinas St, Salinas"></div>
+      <div class="chips"><button type="button" class="chip" id="event-save" data-i18n="ev_btn">💾 Guardar y recordarme</button></div>
+      <div id="event-list"></div>
+    </div>
+  </section>
+
+  <section class="section" id="recursos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="res_title">🤝 Programas de apoyo para ti y tu familia</h2>
+        <p data-i18n="res_intro">Si estás buscando trabajo, también puedes calificar para ayuda con comida, salud, luz, teléfono y cuidado de niños. Todo gratis y sin compromiso.</p>
+      </div>
+      <div class="job-feed">
+        <article class="card"><h3 data-i18n="res1_t">🍎 CalFresh — ayuda para comida</h3><p class="meta" data-i18n="res1_d">Dinero mensual para comprar alimentos si tus ingresos son bajos.</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://benefitscal.com/">Aplicar en BenefitsCal ↗</a></article>
+        <article class="card"><h3 data-i18n="res2_t">🏥 Medi-Cal — seguro médico gratis</h3><p class="meta" data-i18n="res2_d">Cobertura de salud gratuita o de bajo costo en California.</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://benefitscal.com/">Aplicar en BenefitsCal ↗</a></article>
+        <article class="card"><h3 data-i18n="res3_t">💡 Ayuda con luz y gas (LIHEAP)</h3><p class="meta" data-i18n="res3_d">Apoyo para pagar recibos de energía y evitar cortes.</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.csd.ca.gov/Pages/LIHEAPProgram.aspx">Ver programa ↗</a></article>
+        <article class="card"><h3 data-i18n="res4_t">📱 Teléfono e internet gratis (Lifeline)</h3><p class="meta" data-i18n="res4_d">Servicio de teléfono e internet con descuento para hogares de bajos ingresos.</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.lifelinesupport.org/">Ver si calificas ↗</a></article>
+        <article class="card"><h3 data-i18n="res5_t">👶 Cuidado de niños</h3><p class="meta" data-i18n="res5_d">Ayuda para pagar guardería mientras trabajas o buscas empleo.</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.cdss.ca.gov/inforesources/child-care-and-development">Ver opciones ↗</a></article>
+        <article class="card"><h3 data-i18n="res6_t">☎️ Marca 2-1-1 — ayuda local gratis</h3><p class="meta" data-i18n="res6_d">Una llamada te conecta con comida, vivienda, transporte y más en Monterey County. En español.</p><a class="btn btn-primary btn-small" href="tel:211" data-i18n="res6_b">📞 Llamar al 2-1-1</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bolsa">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="pool_title">📬 Bolsa de talento JobFlow</h2>
+        <p data-i18n="pool_intro">Déjanos tu WhatsApp o correo y tu oficio. Cuando un negocio local publique una vacante para ti, te avisamos. Gratis, sin crear cuenta.</p>
+      </div>
+      <div class="field"><label for="pool-name" data-i18n="pool_name">Tu nombre</label><input id="pool-name" maxlength="120" placeholder="Ej. María González"></div>
+      <div class="field"><label for="pool-contact" data-i18n="pool_contact">WhatsApp o correo</label><input id="pool-contact" maxlength="160" placeholder="831-555-0123 o tu@correo.com"></div>
+      <div class="field"><label for="pool-trade" data-i18n="pool_trade">¿Qué trabajo buscas?</label>
+        <select id="pool-trade">
+          <option>Campo / agricultura</option><option>Almacén / empacador</option><option>Cocina y restaurante</option>
+          <option>Limpieza</option><option>Construcción</option><option>Ventas y tienda</option>
+          <option>Servicio al cliente</option><option>Oficina y tecnología</option><option>Lo que haya</option>
+        </select></div>
+      <div class="field"><label for="pool-city" data-i18n="pool_city">Ciudad</label>
+        <select id="pool-city">
+          <option>Soledad</option><option>Salinas</option><option>Gonzales</option><option>Greenfield</option>
+          <option>King City</option><option>Monterey</option><option>Watsonville</option><option>Otra</option>
+        </select></div>
+      <div class="chips"><button type="button" class="chip" id="pool-join" data-i18n="pool_join">📬 Quiero que me avisen</button></div>
+      <p class="muted" id="pool-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="section" id="companias">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="comp_title">🏭 Compañías grandes de nuestra zona</h2>
+        <p data-i18n="comp_intro">Las empresas que más contratan alrededor de Soledad y Salinas, incluyendo cannabis legal. Toca una para ver sus vacantes actuales.</p>
+      </div>
+      <div class="job-feed">
+<article class="card"><h3>🥬 Fresh Express</h3><p class="meta">Salinas · ensaladas y empaque</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Fresh%20Express&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🥗 Taylor Farms</h3><p class="meta">Salinas · vegetales frescos</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Taylor%20Farms&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🍌 Dole Fresh Vegetables</h3><p class="meta">Salinas · agricultura</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Dole%20Fresh%20Vegetables&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🥬 Tanimura & Antle</h3><p class="meta">Salinas · lechuga y vegetales</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Tanimura%20Antle&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🍓 Driscoll's</h3><p class="meta">Watsonville · fresas y berries</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Driscoll%27s&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🥦 Andy Boy / D'Arrigo</h3><p class="meta">Salinas · vegetales</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=D%27Arrigo%20California&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🌿 Cannabis — dispensarios</h3><p class="meta">Salinas/Monterey · budtender, cultivo, recorte</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=cannabis%20dispensary&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🌿 Cannabis — cultivo y producción</h3><p class="meta">Monterey County · invernadero y empaque</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=cannabis%20cultivation&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🏥 Natividad Medical Center</h3><p class="meta">Salinas · hospital</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Natividad%20Medical%20Center&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🏥 Salinas Valley Health</h3><p class="meta">Salinas · hospital</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Salinas%20Valley%20Health&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+      </div>
+    </div>
+  </section>
   <section class="section" id="tracker">
     <div class="wrap">
       <div class="section-head">
@@ -1013,7 +1098,10 @@
       jobs_title: "Vacantes recientes",
       jobs_title_foryou: "Vacantes para ti",
       jobs_intro: "Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.",
-      jobs_loading: "Cargando vacantes…",
+      jobs_loading: "Cargando vacantes…", comp_view: "Ver vacantes ↗", view_compact: "☰ Vista compacta", map_view: "🗺️ Ver mapa de empleos", comp_title: "🏭 Compañías grandes de nuestra zona", comp_intro: "Las empresas que más contratan alrededor de Soledad y Salinas, incluyendo cannabis legal. Toca una para ver sus vacantes actuales.",
+      ev_near: "🔎 Ferias cerca de Salinas y Soledad ↗", ev_save: "¿Te invitaron a una feria o entrevista? Guárdala aquí", ev_when: "Fecha y hora", ev_where: "Lugar", ev_btn: "💾 Guardar y recordarme", res1_t: "🍎 CalFresh — ayuda para comida", res1_d: "Dinero mensual para comprar alimentos si tus ingresos son bajos.", res2_t: "🏥 Medi-Cal — seguro médico gratis", res2_d: "Cobertura de salud gratuita o de bajo costo en California.", res3_t: "💡 Ayuda con luz y gas (LIHEAP)", res3_d: "Apoyo para pagar recibos de energía y evitar cortes.", res4_t: "📱 Teléfono e internet gratis (Lifeline)", res4_d: "Servicio de teléfono e internet con descuento para hogares de bajos ingresos.", res5_t: "👶 Cuidado de niños", res5_d: "Ayuda para pagar guardería mientras trabajas o buscas empleo.", res6_t: "☎️ Marca 2-1-1 — ayuda local gratis", res6_d: "Una llamada te conecta con comida, vivienda, transporte y más en Monterey County. En español.", res6_b: "📞 Llamar al 2-1-1",
+      cat_search: "Buscar empleo", cat_resume: "Mi currículum", cat_interview: "Entrevistas", cat_post: "Publicar vacante", cat_fairs: "Ferias de empleo", cat_support: "Programas de apoyo", cat_pool: "Bolsa de talento", cat_rights: "Mis derechos", tab_home: "Inicio", tab_jobs: "Empleos", tab_resume: "Currículum", tab_apps: "Solicitudes", tab_account: "Cuenta",
+      ev_title: "🎪 Ferias y eventos de empleo", ev_intro: "Conoce empleadores cara a cara cerca de ti. Guarda la fecha y te recordamos al abrir JobFlow.", res_title: "🤝 Programas de apoyo para ti y tu familia", res_intro: "Si estás buscando trabajo, también puedes calificar para ayuda con comida, salud, luz, teléfono y cuidado de niños. Todo gratis y sin compromiso.", pool_title: "📬 Bolsa de talento JobFlow", pool_intro: "Déjanos tu WhatsApp o correo y tu oficio. Cuando un negocio local publique una vacante para ti, te avisamos. Gratis, sin crear cuenta.", pool_name: "Tu nombre", pool_contact: "WhatsApp o correo", pool_trade: "¿Qué trabajo buscas?", pool_city: "Ciudad", pool_join: "📬 Quiero que me avisen",
       jobs_error: "No se pudieron cargar las vacantes ahora. Toca «Ver más vacantes» para buscar en Indeed, LinkedIn y más.",
       jobs_none: "No hay vacantes en esta categoría ahora. Prueba con otra.",
       jobs_more: "Ver más vacantes y buscar cerca de ti",
@@ -1061,7 +1149,7 @@
       trade_cleaning: "🧹 Limpieza", trade_construction: "🔨 Construcción", trade_sales: "🛒 Ventas y tienda",
       trade_support: "📞 Servicio al cliente", trade_office: "💻 Oficina y tecnología",
       filter_noexp: "Sin experiencia", filter_now: "Contratación inmediata", filter_full: "Tiempo completo",
-      filter_part: "Medio tiempo", filter_salary: "Salario visible",
+      filter_part: "Medio tiempo", filter_salary: "Salario visible", filter_season: "🌾 Temporal / temporada", filter_second: "🌱 Segunda oportunidad",
       jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
       jobs_count: "{n} vacante(s)",
       jobs_show_more: "Ver más oportunidades",
@@ -1233,7 +1321,10 @@
       jobs_title: "Recent openings",
       jobs_title_foryou: "Openings for you",
       jobs_intro: "Real remote openings, ready to apply. Fill in your skills in your resume and we will show the ones that match you first. For jobs near you, use the search.",
-      jobs_loading: "Loading openings…",
+      jobs_loading: "Loading openings…", comp_view: "See openings ↗", view_compact: "☰ Compact view", map_view: "🗺️ View jobs map", comp_title: "🏭 Big companies in our area", comp_intro: "The employers hiring the most around Soledad and Salinas, including legal cannabis. Tap one to see current openings.",
+      ev_near: "🔎 Job fairs near Salinas and Soledad ↗", ev_save: "Invited to a job fair or interview? Save it here", ev_when: "Date and time", ev_where: "Place", ev_btn: "💾 Save and remind me", res1_t: "🍎 CalFresh — food help", res1_d: "Monthly money for groceries if your income is low.", res2_t: "🏥 Medi-Cal — free health insurance", res2_d: "Free or low-cost health coverage in California.", res3_t: "💡 Help with utilities (LIHEAP)", res3_d: "Support to pay energy bills and avoid shutoffs.", res4_t: "📱 Free phone and internet (Lifeline)", res4_d: "Discounted phone and internet service for low-income households.", res5_t: "👶 Childcare", res5_d: "Help paying for childcare while you work or look for a job.", res6_t: "☎️ Dial 2-1-1 — free local help", res6_d: "One call connects you with food, housing, transportation and more in Monterey County. In Spanish and English.", res6_b: "📞 Call 2-1-1",
+      cat_search: "Find a job", cat_resume: "My resume", cat_interview: "Interviews", cat_post: "Post a job", cat_fairs: "Job fairs", cat_support: "Support programs", cat_pool: "Talent pool", cat_rights: "My rights", tab_home: "Home", tab_jobs: "Jobs", tab_resume: "Resume", tab_apps: "Applications", tab_account: "Account",
+      ev_title: "🎪 Job fairs and events", ev_intro: "Meet employers face to face near you. Save the date and we will remind you when you open JobFlow.", res_title: "🤝 Support programs for you and your family", res_intro: "If you are looking for work, you may also qualify for help with food, health, utilities, phone and childcare. All free, no commitment.", pool_title: "📬 JobFlow Talent Pool", pool_intro: "Leave your WhatsApp or email and your trade. When a local business posts a job for you, we will let you know. Free, no account needed.", pool_name: "Your name", pool_contact: "WhatsApp or email", pool_trade: "What work are you looking for?", pool_city: "City", pool_join: "📬 Notify me",
       jobs_error: "Openings could not load right now. Tap “See more openings” to search on Indeed, LinkedIn and more.",
       jobs_none: "No openings in this category right now. Try another one.",
       jobs_more: "See more openings and search near you",
@@ -1281,7 +1372,7 @@
       trade_cleaning: "🧹 Cleaning", trade_construction: "🔨 Construction", trade_sales: "🛒 Sales & retail",
       trade_support: "📞 Customer service", trade_office: "💻 Office & tech",
       filter_noexp: "No experience", filter_now: "Hiring immediately", filter_full: "Full-time",
-      filter_part: "Part-time", filter_salary: "Pay shown",
+      filter_part: "Part-time", filter_salary: "Pay shown", filter_season: "🌾 Temporary / seasonal", filter_second: "🌱 Second chance",
       jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
       jobs_count: "{n} opening(s)",
       jobs_show_more: "Show more opportunities",
@@ -1915,9 +2006,14 @@
     ["now", "filter_now", ["contratacion inmediata","hiring immediately","hiring now","urgent","urgente","immediate start","empieza ya","start immediately"]],
     ["full", "filter_full", ["full-time","full time","tiempo completo"]],
     ["part", "filter_part", ["part-time","part time","medio tiempo"]],
-    ["salary", "filter_salary", null]
+    ["salary", "filter_salary", null],
+    ["season", "filter_season", ["temporal","temporary","temporada","seasonal","season","cosecha","harvest","temp-to-hire","contrato","contract"]],
+    ["second", "filter_second", ["segunda oportunidad","second chance","fair chance","reentry","background friendly","sin importar tu pasado","all backgrounds"]]
   ];
   var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
+  var userPos = null, jobMode = "all", jobCity = "";
+  var CITY_COORDS = {"soledad": [36.42, -121.33], "salinas": [36.68, -121.66], "gonzales": [36.51, -121.44], "greenfield": [36.32, -121.24], "king city": [36.21, -121.13], "monterey": [36.6, -121.89], "seaside": [36.61, -121.85], "marina": [36.68, -121.8], "watsonville": [36.91, -121.76], "gilroy": [37.01, -121.57], "hollister": [36.85, -121.4], "santa cruz": [37.01, -122.03], "san jose": [37.34, -121.89], "fresno": [36.74, -119.79], "los angeles": [34.05, -118.24], "san francisco": [37.77, -122.42], "sacramento": [38.58, -121.49], "bakersfield": [35.37, -119.02], "modesto": [37.64, -120.99], "stockton": [37.96, -121.29], "oakland": [37.8, -122.27], "paso robles": [35.63, -120.69], "san luis obispo": [35.27, -120.66], "oxnard": [34.2, -119.18], "santa maria": [34.95, -120.44]};
+  function jobDistance(job){ if(!userPos) return 1e9; var loc = normalizeText(job.location||""); for(var c in CITY_COORDS){ if(loc.indexOf(c)>=0){ var a=CITY_COORDS[c]; var dx=(a[0]-userPos[0])*69, dy=(a[1]-userPos[1])*54; return Math.sqrt(dx*dx+dy*dy); } } return job.category==="local" ? 500 : 1e9; }
   function jobHay(job) {
     return normalizeText([job.title, job.company, job.location, job.type, job.tags, job.category, job.desc || ""].join(" "));
   }
@@ -1965,7 +2061,7 @@
     try {
       var cache = null;
       try { cache = JSON.parse(localStorage.getItem("jobflow_jobs_cache_v2") || "null"); } catch (e) {}
-      if (cache && Array.isArray(cache.jobs) && cache.jobs.length && Date.now() - cache.at < 6 * 60 * 60 * 1000) {
+      if (cache && Array.isArray(cache.jobs) && cache.jobs.length && Date.now() - cache.at < 60 * 60 * 1000) {
         jobFeed = cache.jobs;
       } else {
         var settled = await Promise.allSettled([
@@ -2059,6 +2155,53 @@
     var d = I18N[currentLang];
     var terms = skillTerms();
     document.getElementById("jobs-title").textContent = terms.length ? d.jobs_title_foryou : d.jobs_title;
+    var modeBox = document.getElementById("job-modes");
+    if (modeBox) {
+      modeBox.textContent = "";
+      [["all", currentLang==="en"?"All jobs":"Todos"], ["near", "📍 " + (currentLang==="en"?"Near me":"Cerca de mí")], ["remote", "🏠 " + (currentLang==="en"?"Remote":"Remotos")], ["local", "🏢 " + (currentLang==="en"?"Local businesses":"Negocios locales")]].forEach(function (m) {
+        var mb = el("button", "chip", m[1]);
+        mb.type = "button";
+        mb.setAttribute("aria-pressed", jobMode === m[0] ? "true" : "false");
+        mb.addEventListener("click", function () {
+          jobMode = m[0]; jobLimit = 24;
+          if (m[0] === "near" && !userPos && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              userPos = [pos.coords.latitude, pos.coords.longitude]; renderJobFeed();
+            }, function () { renderJobFeed(); }, {timeout: 10000});
+          }
+          renderJobFeed();
+        });
+        modeBox.appendChild(mb);
+      });
+    }
+
+    var cityBox = document.getElementById("job-cities");
+    if (cityBox) {
+      cityBox.textContent = "";
+      ["", "Soledad", "Salinas", "Gonzales", "Greenfield", "King City", "Monterey", "Watsonville"].forEach(function (c) {
+        var cb = el("button", "chip", c || (currentLang==="en" ? "All cities" : "Todas las ciudades"));
+        cb.type = "button";
+        cb.setAttribute("aria-pressed", jobCity === c ? "true" : "false");
+        cb.addEventListener("click", function () { jobCity = c; jobLimit = 24; renderJobFeed(); });
+        cityBox.appendChild(cb);
+      });
+    }
+    var extBox = document.getElementById("job-external");
+    if (extBox) {
+      var q = encodeURIComponent(jobQuery || (currentLang==="en" ? "jobs hiring" : "empleo contratando"));
+      var l = encodeURIComponent((jobCity || "Soledad") + ", CA");
+      extBox.textContent = "";
+      var lbl = el("span", "muted", currentLang==="en" ? "In-person jobs near " + (jobCity || "Soledad") + " also on:" : "Empleos presenciales cerca de " + (jobCity || "Soledad") + " también en:");
+      extBox.appendChild(lbl);
+      [["Indeed", "https://www.indeed.com/jobs?q=" + q + "&l=" + l],
+       ["ZipRecruiter", "https://www.ziprecruiter.com/jobs-search?search=" + q + "&location=" + l],
+       ["LinkedIn", "https://www.linkedin.com/jobs/search/?keywords=" + q + "&location=" + l],
+       ["Google", "https://www.google.com/search?q=" + q + "+empleos+cerca+de+" + l + "&ibp=htl;jobs"]].forEach(function (x) {
+        var a = el("a", "chip", x[0] + " ↗");
+        a.href = x[1]; a.target = "_blank"; a.rel = "noopener noreferrer";
+        extBox.appendChild(a);
+      });
+    }
     var chips = document.getElementById("job-chips");
     chips.textContent = "";
     JOB_TRADES.forEach(function (trade) {
@@ -2082,6 +2225,9 @@
     var trade = JOB_TRADES.find(function (t2) { return t2[0] === jobTrade; }) || JOB_TRADES[0];
     var qTerms = normalizeText(jobQuery).split(/\s+/).filter(Boolean);
     var filtered = jobFeed.filter(function (job) {
+      if (jobMode === "remote" && job.category === "local") { return false; }
+      if (jobMode === "local" && job.category !== "local") { return false; }
+      if (jobCity && normalizeText(job.location||"").indexOf(normalizeText(jobCity)) < 0) { return false; }
       if (!jobMatchesTrade(job, trade)) { return false; }
       if (!jobMatchesFilters(job)) { return false; }
       if (qTerms.length) {
@@ -2093,7 +2239,7 @@
     var list = filtered.map(function (job) { return { job: job, score: jobScore(job, terms) }; })
       .sort(function (a, b) {
         var localDiff = (b.job.category === "local" ? 1 : 0) - (a.job.category === "local" ? 1 : 0);
-        return localDiff || b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
+        return (userPos ? jobDistance(a.job)-jobDistance(b.job) : 0) || localDiff || b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
       }).slice(0, jobLimit);
     box.textContent = "";
     list.forEach(function (item) {
@@ -2101,12 +2247,27 @@
       var card = el("article", "card job-card");
       var top = el("div", "card-top");
       top.appendChild(el("span", "tag", job.category === "local" ? d.jobs_local_badge : (job.category || "Remoto")));
-      if (item.score > 0) { top.appendChild(el("span", "tag tag-foryou", d.jobs_foryou_badge)); }
+      if (terms.length) {
+        var pct = Math.round(item.score / terms.length * 100);
+        var label = pct >= 60 ? "🎯 " + pct + "% " + (currentLang==="en"?"match":"compatible") :
+                    pct >= 30 ? "👍 " + pct + "% " + (currentLang==="en"?"match":"compatible") :
+                    pct > 0 ? pct + "% " + (currentLang==="en"?"match":"compatible") :
+                    (currentLang==="en"?"Upload your resume to see your match":"Sube tu currículum para ver tu compatibilidad");
+        top.appendChild(el("span", "tag tag-foryou", label));
+      }
       card.appendChild(top);
       card.appendChild(el("h3", "", job.title));
       card.appendChild(el("p", "company", job.company));
       card.appendChild(el("p", "meta",
         [job.location, job.type, job.salary, job.date].filter(Boolean).join(" · ")));
+      var payMatch = String(job.salary || "").match(/\$\s?(\d+(?:\.\d+)?)/);
+      if (payMatch) {
+        var hr = parseFloat(payMatch[1]);
+        if (hr > 0 && hr < 200) {
+          var wk = Math.round(hr * 40), mo = Math.round(hr * 40 * 52 / 12), yr = Math.round(hr * 2080);
+          card.appendChild(el("p", "meta", "💵 $" + hr.toFixed(2) + "/hora ≈ $" + wk.toLocaleString() + (currentLang==="en"?"/week · $":"/semana · $") + mo.toLocaleString() + (currentLang==="en"?"/month · $":"/mes · $") + yr.toLocaleString() + (currentLang==="en"?"/year (before taxes, 40h)":"/año (antes de impuestos, 40h)")));
+        }
+      }
       var actions = el("div", "job-actions");
       var applyBtn = el("button", "btn btn-primary btn-small", d.jobs_apply);
       applyBtn.type = "button";
@@ -2149,7 +2310,7 @@
       box.appendChild(card);
     });
     var status = document.getElementById("jobs-status");
-    if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) : d.jobs_none; }
+    if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) + " · " + (currentLang==="en"?"Updated today, refreshes automatically":"Actualizado hoy, se renueva solo cada hora") : d.jobs_none; }
     var moreBtn = document.getElementById("jobs-show-more");
     if (moreBtn) { moreBtn.hidden = filtered.length <= jobLimit; }
   }
@@ -2450,6 +2611,140 @@
     var btn = document.getElementById("jobs-show-more");
     if (!btn) { return; }
     btn.addEventListener("click", function () { jobLimit += 24; renderJobFeed(); });
+  })();
+  (function initJobsMap() {
+    var btn = document.getElementById("map-toggle");
+    var box = document.getElementById("jobs-map");
+    if (!btn || !box) { return; }
+    var map = null;
+    btn.addEventListener("click", function () {
+      if (!box.hidden) { box.hidden = true; btn.textContent = currentLang==="en" ? "🗺️ View jobs map" : "🗺️ Ver mapa de empleos"; return; }
+      box.hidden = false; btn.textContent = currentLang==="en" ? "🗺️ Hide map" : "🗺️ Ocultar mapa";
+      function draw() {
+        var center = userPos || [36.42, -121.33];
+        if (!map) {
+          map = L.map(box).setView(center, 10);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "© OpenStreetMap"}).addTo(map);
+        } else { map.setView(center, 10); }
+        map.eachLayer(function (layer) { if (layer instanceof L.Marker) { map.removeLayer(layer); } });
+        if (userPos) { L.marker(userPos).addTo(map).bindPopup(currentLang==="en"?"You are here":"Estás aquí"); }
+        var counts = {};
+        jobFeed.forEach(function (job) {
+          var loc = normalizeText(job.location || "");
+          for (var c in CITY_COORDS) {
+            if (loc.indexOf(c) >= 0) {
+              counts[c] = counts[c] || [];
+              counts[c].push(job);
+              break;
+            }
+          }
+        });
+        Object.keys(counts).forEach(function (c) {
+          var jobs = counts[c];
+          var label = c.replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+          var html = "<strong>" + label + "</strong><br>" + jobs.length + (currentLang==="en"?" jobs":" empleos") + "<br>" +
+            jobs.slice(0, 5).map(function (j) { return "• " + j.title + " — " + j.company + (j.salary ? " (" + j.salary + ")" : ""); }).join("<br>");
+          L.marker(CITY_COORDS[c]).addTo(map).bindPopup(html);
+        });
+        setTimeout(function () { map.invalidateSize(); }, 100);
+      }
+      if (window.L) { draw(); }
+      else {
+        var sc = document.createElement("script");
+        sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        sc.onload = draw;
+        document.head.appendChild(sc);
+      }
+    });
+  })();
+
+  (function initEvents() {
+    var KEY = "jobflow-events-v1";
+    function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+    function render(){
+      var box = document.getElementById("event-list");
+      if (!box) return;
+      var events = load().sort(function(a,b){ return a.when < b.when ? -1 : 1; });
+      box.textContent = "";
+      events.forEach(function(ev, i){
+        var card = el("article", "card");
+        var when = new Date(ev.when);
+        card.appendChild(el("h3", "", "🎪 " + ev.name));
+        card.appendChild(el("p", "meta", when.toLocaleString() + (ev.where ? " · " + ev.where : "")));
+        var row = el("div", "job-actions");
+        if (ev.where) {
+          var map = el("a", "btn btn-outline btn-small", "📍 Cómo llegar");
+          map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ev.where);
+          map.target = "_blank"; map.rel = "noopener noreferrer";
+          row.appendChild(map);
+        }
+        var del = el("button", "btn btn-outline btn-small", "Borrar");
+        del.type = "button";
+        del.addEventListener("click", function(){
+          var list = load(); list.splice(i, 1);
+          try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+          render();
+        });
+        row.appendChild(del);
+        card.appendChild(row);
+        box.appendChild(card);
+      });
+    }
+    var btn = document.getElementById("event-save");
+    if (btn) btn.addEventListener("click", function(){
+      var name = document.getElementById("event-name").value.trim();
+      var when = document.getElementById("event-when").value;
+      var where = document.getElementById("event-where").value.trim();
+      if (!name || !when) { showToast("Escribe el nombre y la fecha"); return; }
+      var list = load(); list.push({name: name, when: when, where: where});
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+      showToast("✅ Guardado. Te recordamos al abrir JobFlow.");
+      render();
+    });
+    render();
+    var soon = load().filter(function(ev){
+      var diff = new Date(ev.when) - Date.now();
+      return diff > 0 && diff < 48 * 3600 * 1000;
+    });
+    if (soon.length) showToast("🎪 Pronto: " + soon[0].name + " — " + new Date(soon[0].when).toLocaleString());
+  })();
+
+  (function initTalentPool() {
+    var btn = document.getElementById("pool-join");
+    if (!btn) return;
+    btn.addEventListener("click", async function () {
+      var name = document.getElementById("pool-name").value.trim();
+      var contact = document.getElementById("pool-contact").value.trim();
+      var st = document.getElementById("pool-status");
+      if (!name || contact.length < 5) { st.textContent = "Escribe tu nombre y tu WhatsApp o correo."; return; }
+      st.textContent = "Guardando…";
+      try {
+        var cfg = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+        if (!cfg || !cfg.url || !cfg.key || !window.supabase) throw new Error("config");
+        var client = sbClient || window.supabase.createClient(cfg.url, cfg.key);
+        var r = await client.from("talent_pool").insert({
+          name: name, contact: contact,
+          trade: document.getElementById("pool-trade").value,
+          city: document.getElementById("pool-city").value
+        });
+        if (r.error) throw r.error;
+        st.textContent = "✅ ¡Listo, " + name.split(" ")[0] + "! Te avisaremos cuando haya vacantes de tu oficio cerca de ti.";
+        btn.disabled = true;
+      } catch (e) {
+        st.textContent = "No se pudo guardar ahora. Inténtalo otra vez en un momento.";
+      }
+    });
+  })();
+  (function initViewToggle() {
+    var btn = document.getElementById("view-toggle");
+    var feed = document.getElementById("job-feed");
+    if (!btn || !feed) return;
+    try { if (localStorage.getItem("jobflow-compact") === "1") { feed.classList.add("compact"); btn.textContent = currentLang==="en" ? "▦ Wide view" : "▦ Vista amplia"; } } catch(e){}
+    btn.addEventListener("click", function () {
+      var on = feed.classList.toggle("compact");
+      btn.textContent = on ? (currentLang==="en"?"▦ Wide view":"▦ Vista amplia") : (currentLang==="en"?"☰ Compact view":"☰ Vista compacta");
+      try { localStorage.setItem("jobflow-compact", on ? "1" : "0"); } catch(e){}
+    });
   })();
   (function initJobSearch() {
     var input = document.getElementById("job-search");
@@ -2767,6 +3062,8 @@
   setLang(detectLang());
   initSync();
   loadJobFeed();
+  setInterval(loadJobFeed, 60 * 60 * 1000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ loadJobFeed(); } });
 
   // ---------- PWA: service worker (permite instalar y usar sin conexión) ----------
   if ("serviceWorker" in navigator) {
@@ -2780,5 +3077,13 @@
 <script>
   function updateDash(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}} updateDash(); window.addEventListener('storage',updateDash); setInterval(updateDash,2000);
 </script>
+
+  <nav class="tab-bar" aria-label="Navegación principal">
+    <a href="#dashboard"><b>🏠</b><span data-i18n="tab_home">Inicio</span></a>
+    <a href="#jobs"><b>🔎</b><span data-i18n="tab_jobs">Empleos</span></a>
+    <a href="#hero-upload"><b>📄</b><span data-i18n="tab_resume">Currículum</span></a>
+    <a href="#tracker"><b>📋</b><span data-i18n="tab_apps">Solicitudes</span></a>
+    <a href="./account.html"><b>👤</b><span data-i18n="tab_account">Cuenta</span></a>
+  </nav>
 </body>
 </html>
