@@ -2270,6 +2270,9 @@
                     (currentLang==="en"?"Upload your resume to see your match":"Sube tu currículum para ver tu compatibilidad");
         top.appendChild(el("span", "tag tag-foryou", label));
       }
+      if (job.date && (Date.now() - Date.parse(job.date)) < 2*86400000) {
+        top.appendChild(el("span", "tag", currentLang==="en" ? "🔥 Just posted" : "🔥 Recién publicada"));
+      }
       card.appendChild(top);
       card.appendChild(el("h3", "", job.title));
       card.appendChild(el("p", "company", job.company));
