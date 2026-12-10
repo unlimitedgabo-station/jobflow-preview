@@ -733,6 +733,7 @@
       <div class="chips" id="job-external"></div>
       <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
       <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
+      <div class="chips" id="saved-searches"></div>
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
       <div class="chips"><button type="button" class="chip" id="view-toggle" data-i18n="view_compact">☰ Vista compacta</button><button type="button" class="chip" id="map-toggle" data-i18n="map_view">🗺️ Ver mapa de empleos</button></div>
       <div id="jobs-map" style="height:380px;border-radius:16px;margin:12px 0" hidden></div>
@@ -2235,6 +2236,34 @@
         b.setAttribute("aria-pressed", jobFilterSet[f[0]] ? "true" : "false");
         b.addEventListener("click", function () { jobFilterSet[f[0]] = !jobFilterSet[f[0]]; renderJobFeed(); });
         filterBox.appendChild(b);
+      });
+    }
+    var savedBox = document.getElementById("saved-searches");
+    if (savedBox) {
+      savedBox.textContent = "";
+      var saveBtn = el("button", "chip", currentLang==="en" ? "⭐ Save this search" : "⭐ Guardar esta búsqueda");
+      saveBtn.type = "button";
+      saveBtn.addEventListener("click", function () {
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem("jobflow_saved_searches_v1") || "[]"); } catch(e){}
+        list.push({ trade: jobTrade, filters: Object.assign({}, jobFilterSet), query: jobQuery, mode: jobMode, city: jobCity });
+        try { localStorage.setItem("jobflow_saved_searches_v1", JSON.stringify(list.slice(-6))); } catch(e){}
+        renderJobFeed();
+      });
+      savedBox.appendChild(saveBtn);
+      var savedList = [];
+      try { savedList = JSON.parse(localStorage.getItem("jobflow_saved_searches_v1") || "[]"); } catch(e){}
+      savedList.forEach(function (sv, idx) {
+        var label = "⭐ " + (sv.query || sv.trade || (currentLang==="en"?"Search":"Búsqueda")) + (sv.city ? " · " + sv.city : "");
+        var b2 = el("button", "chip", label);
+        b2.type = "button";
+        b2.addEventListener("click", function () {
+          jobTrade = sv.trade || "all"; jobFilterSet = Object.assign({}, sv.filters || {});
+          jobQuery = sv.query || ""; jobMode = sv.mode || "all"; jobCity = sv.city || "";
+          var inp = document.getElementById("job-search"); if (inp) inp.value = jobQuery;
+          renderJobFeed();
+        });
+        savedBox.appendChild(b2);
       });
     }
     var trade = JOB_TRADES.find(function (t2) { return t2[0] === jobTrade; }) || JOB_TRADES[0];
