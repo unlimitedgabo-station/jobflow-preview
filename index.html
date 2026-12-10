@@ -726,6 +726,7 @@
         <p data-i18n="jobs_intro">Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.</p>
       </div>
       <p class="muted"><span data-i18n="trust_line">🏠 Hecho en Soledad, California, para trabajadores y negocios de nuestra comunidad. Gratis siempre para quien busca trabajo.</span></p>
+      <p class="muted" id="visit-count" hidden></p>
       <div id="jobs-alert"></div>
       <div class="field"><label for="job-search" data-i18n="jobs_search_label">Buscar por puesto, negocio o ciudad</label><input id="job-search" type="search" data-i18n-placeholder="jobs_search_ph" placeholder="Ej. cocinero, almacén, Salinas…"></div>
       <div class="chips" id="job-modes" role="group" aria-label="Tipo de trabajo"></div>
@@ -3181,6 +3182,32 @@
       box.hidden = true;
       try { localStorage.setItem('jobflow-install-hint','1'); } catch(e){}
     });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    var cfg = window.JOBFLOW_SUPABASE || {};
+    if (!cfg.url || !cfg.anonKey) return;
+    var headers = { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'count=exact' };
+    var counted = false;
+    try { counted = sessionStorage.getItem('jobflow-visit') === '1'; } catch(e){}
+    var insert = counted ? Promise.resolve() :
+      fetch(cfg.url + '/rest/v1/visits', { method:'POST', headers: headers, body: '{}' })
+        .then(function(){ try { sessionStorage.setItem('jobflow-visit','1'); } catch(e){} })
+        .catch(function(){});
+    insert.then(function(){
+      return fetch(cfg.url + '/rest/v1/visits?select=id', { headers: Object.assign({}, headers, { Range: '0-0' }) });
+    }).then(function(r){
+      var range = r.headers.get('content-range') || '';
+      var total = range.split('/')[1];
+      var box = document.getElementById('visit-count');
+      if (box && total && total !== '*') {
+        var lang = localStorage.getItem('jobflow-lang') || 'es';
+        box.textContent = '👥 ' + Number(total).toLocaleString() + (lang === 'en' ? ' visits to JobFlow' : ' visitas a JobFlow');
+        box.hidden = false;
+      }
+    }).catch(function(){});
   })();
   </script>
 </body>
