@@ -2336,7 +2336,7 @@
     var filtered = jobFeed.filter(function (job) {
       if (jobMode === "remote" && job.category === "local") { return false; }
       if (jobMode === "local" && job.category !== "local") { return false; }
-      if (jobCity && normalizeText(job.location||"").indexOf(normalizeText(jobCity)) < 0) { return false; }
+      if (jobCity && job.category === "local" && normalizeText(job.location||"").indexOf(normalizeText(jobCity)) < 0) { return false; }
       if (!jobMatchesTrade(job, trade)) { return false; }
       if (!jobMatchesFilters(job)) { return false; }
       if (qTerms.length) {
@@ -2351,6 +2351,11 @@
         return (userPos ? jobDistance(a.job)-jobDistance(b.job) : 0) || localDiff || b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
       }).slice(0, jobLimit);
     box.textContent = "";
+    if (jobCity && !filtered.some(function(j){ return j.category === "local"; })) {
+      box.appendChild(el("p", "muted", currentLang==="en"
+        ? "No local businesses have posted in " + jobCity + " yet. Use the in-person links above, or remote jobs below."
+        : "Todavía ningún negocio local ha publicado en " + jobCity + ". Usa los enlaces presenciales de arriba, o las vacantes remotas de abajo."));
+    }
     list.forEach(function (item) {
       var job = item.job;
       var card = el("article", "card job-card");
