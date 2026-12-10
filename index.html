@@ -2056,7 +2056,7 @@
   ];
   var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
   var userPos = null, jobMode = "all", jobCity = "";
-  var CITY_COORDS = {"soledad": [36.42, -121.33], "salinas": [36.68, -121.66], "gonzales": [36.51, -121.44], "greenfield": [36.32, -121.24], "king city": [36.21, -121.13], "monterey": [36.6, -121.89], "seaside": [36.61, -121.85], "marina": [36.68, -121.8], "watsonville": [36.91, -121.76], "gilroy": [37.01, -121.57], "hollister": [36.85, -121.4], "santa cruz": [37.01, -122.03], "san jose": [37.34, -121.89], "fresno": [36.74, -119.79], "los angeles": [34.05, -118.24], "san francisco": [37.77, -122.42], "sacramento": [38.58, -121.49], "bakersfield": [35.37, -119.02], "modesto": [37.64, -120.99], "stockton": [37.96, -121.29], "oakland": [37.8, -122.27], "paso robles": [35.63, -120.69], "san luis obispo": [35.27, -120.66], "oxnard": [34.2, -119.18], "santa maria": [34.95, -120.44]};
+  var CITY_COORDS = {"soledad": [36.42, -121.33], "salinas": [36.68, -121.66], "gonzales": [36.51, -121.44], "greenfield": [36.32, -121.24], "king city": [36.21, -121.13], "monterey": [36.6, -121.89], "seaside": [36.61, -121.85], "marina": [36.68, -121.8], "watsonville": [36.91, -121.76], "gilroy": [37.01, -121.57], "hollister": [36.85, -121.4], "santa cruz": [37.01, -122.03], "san jose": [37.34, -121.89], "fresno": [36.74, -119.79], "los angeles": [34.05, -118.24], "san francisco": [37.77, -122.42], "sacramento": [38.58, -121.49], "bakersfield": [35.37, -119.02], "modesto": [37.64, -120.99], "stockton": [37.96, -121.29], "oakland": [37.8, -122.27], "paso robles": [35.63, -120.69], "san luis obispo": [35.27, -120.66], "oxnard": [34.2, -119.18], "santa maria": [34.95, -120.44], "los banos": [37.06, -120.85]};
   function jobDistance(job){ if(!userPos) return 1e9; var loc = normalizeText(job.location||""); for(var c in CITY_COORDS){ if(loc.indexOf(c)>=0){ var a=CITY_COORDS[c]; var dx=(a[0]-userPos[0])*69, dy=(a[1]-userPos[1])*54; return Math.sqrt(dx*dx+dy*dy); } } return job.category==="local" ? 500 : 1e9; }
   function jobHay(job) {
     return normalizeText([job.title, job.company, job.location, job.type, job.tags, job.category, job.desc || ""].join(" "));
@@ -2223,7 +2223,7 @@
     var cityBox = document.getElementById("job-cities");
     if (cityBox) {
       cityBox.textContent = "";
-      ["", "Soledad", "Salinas", "Gonzales", "Greenfield", "King City", "Monterey", "Watsonville"].forEach(function (c) {
+      ["", "Soledad", "Salinas", "Gonzales", "Greenfield", "King City", "Monterey", "Watsonville", "San Jose", "Los Banos"].forEach(function (c) {
         var cb = el("button", "chip", c || (currentLang==="en" ? "All cities" : "Todas las ciudades"));
         cb.type = "button";
         cb.setAttribute("aria-pressed", jobCity === c ? "true" : "false");
