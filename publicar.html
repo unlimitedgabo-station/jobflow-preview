@@ -27,7 +27,7 @@
 
   <section class="panel">
     <h2 data-i18n="form_title">Datos de la vacante</h2>
-    <div class="field"><label for="flyer-file">📸 ¿Tienes foto de un volante de empleo? Súbela y llenamos el formulario solos</label>
+    <div class="field"><label for="flyer-file" data-i18n="flyer_label">📸 ¿Tienes foto de un volante de empleo? Súbela y llenamos el formulario solos</label>
     <input type="file" id="flyer-file" accept="image/*">
     <p class="muted" id="flyer-status"></p></div>
     <form id="job-form">
@@ -78,7 +78,7 @@
       pause:'Pausar', activate:'Activar', remove:'Borrar', confirm_delete:'¿Borrar esta vacante para siempre?',
       shift_label:'Turno', apply_label:'Cómo aplicar', salary_label:'Salario',
       contact_invalid:'Escribe un WhatsApp/teléfono válido (10 dígitos), un correo o un enlace https://.',
-      cand_title:'Candidatos de tus vacantes', cand_note:'Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.', cand_none:'Todavía no hay candidatos en tus vacantes.', cand_msg:'Mensaje privado', cand_send:'Enviar', cand_view_cv:'Ver currículum', cand_no_cv:'Sin currículum accesible', st_received:'Aplicación recibida', st_seen:'Currículum visto', st_review:'En revisión', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'No seleccionado',
+      flyer_label:'📸 ¿Tienes foto de un volante de empleo? Súbela y llenamos el formulario solos', flyer_btn:'🎨 Volante con QR', cand_title:'Candidatos de tus vacantes', cand_note:'Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.', cand_none:'Todavía no hay candidatos en tus vacantes.', cand_msg:'Mensaje privado', cand_send:'Enviar', cand_view_cv:'Ver currículum', cand_no_cv:'Sin currículum accesible', st_received:'Aplicación recibida', st_seen:'Currículum visto', st_review:'En revisión', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'No seleccionado',
       edit:'Editar', editing:'Editando tu vacante: guarda los cambios.', updated:'¡Vacante actualizada! 🎉', cancel_edit:'Cancelar edición' },
     en: { title:'Post a job for free', intro:'Run a local business? Post your opening in 1 minute, at no cost. It appears instantly on JobFlow for workers in your community, in Spanish and English.',
       login_title:'First create your free account', login_text:'To post you need an account (email or phone number). That way only you can edit or pause your openings.', login_btn:'Create account or sign in',
@@ -93,7 +93,7 @@
       pause:'Pause', activate:'Activate', remove:'Delete', confirm_delete:'Delete this opening forever?',
       shift_label:'Shift', apply_label:'How to apply', salary_label:'Pay',
       contact_invalid:'Enter a valid WhatsApp/phone (10 digits), an email, or an https:// link.',
-      cand_title:'Candidates for your openings', cand_note:'You only see candidates for your own openings. Update their status and send private messages.', cand_none:'No candidates yet for your openings.', cand_msg:'Private message', cand_send:'Send', cand_view_cv:'View resume', cand_no_cv:'No accessible resume', st_received:'Application received', st_seen:'Resume viewed', st_review:'Under review', st_interview:'Interview', st_offer:'Offer', st_rejected:'Not selected',
+      flyer_label:'📸 Have a photo of a job flyer? Upload it and we fill the form for you', flyer_btn:'🎨 Flyer with QR', cand_title:'Candidates for your openings', cand_note:'You only see candidates for your own openings. Update their status and send private messages.', cand_none:'No candidates yet for your openings.', cand_msg:'Private message', cand_send:'Send', cand_view_cv:'View resume', cand_no_cv:'No accessible resume', st_received:'Application received', st_seen:'Resume viewed', st_review:'Under review', st_interview:'Interview', st_offer:'Offer', st_rejected:'Not selected',
       edit:'Edit', editing:'Editing your opening: save your changes.', updated:'Opening updated! 🎉', cancel_edit:'Cancel editing' }
   };
   let uiLang = 'es';
@@ -216,7 +216,7 @@
       del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
       const edit=document.createElement('button'); edit.type='button'; edit.className='secondary'; edit.textContent=t('edit');
       edit.addEventListener('click', ()=>startEdit(job));
-      const flyer=document.createElement('button'); flyer.type='button'; flyer.className='secondary'; flyer.textContent='🎨 Volante con QR';
+      const flyer=document.createElement('button'); flyer.type='button'; flyer.className='secondary'; flyer.textContent=t('flyer_btn');
       flyer.addEventListener('click', ()=>makeFlyer(job));
       row.append(edit, toggle, flyer, del); div.appendChild(row); root.appendChild(div);
     }
