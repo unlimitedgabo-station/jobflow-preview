@@ -121,7 +121,7 @@
     if(!client || !user || !mine.length){ panelEl.hidden = true; return; }
     const ids = mine.map(j=>j.id);
     const { data, error } = await client.from('applications')
-      .select('id,job_id,position,company,status,employer_status,cv_path,created_at')
+      .select('id,job_id,position,company,status,employer_status,cv_path,notes,created_at')
       .in('job_id', ids).neq('status','saved').order('created_at',{ascending:false});
     panelEl.hidden = false;
     const box = $('candidates-list'); box.textContent='';
@@ -139,6 +139,31 @@
           .eq('id',app.id);
       });
       card.appendChild(sel);
+      var matchBox = document.createElement('div');
+      try {
+        var raw = String(app.notes || '');
+        var snap = raw.indexOf('[MATCH]') === 0 ? JSON.parse(raw.slice(7).split(' Aplicada')[0]) : null;
+        var jobRow = mine.find(function(j){ return j.id === app.job_id; });
+        var reqs = [];
+        if (jobRow) {
+          if (jobRow.skills) reqs = reqs.concat(String(jobRow.skills).split(/[,;]+/).map(function(x){ return x.trim(); }).filter(Boolean));
+          if (jobRow.description) reqs = reqs.concat(String(jobRow.description).split(/[.,;\n]+/).map(function(x){ return x.trim(); }).filter(function(x){ return x.length > 3 && x.length < 40; }).slice(0, 6));
+        }
+        if (snap && reqs.length) {
+          var cand = (snap.skills || []).map(function(x){ return String(x).toLowerCase(); });
+          var hit = reqs.filter(function(r){ return cand.some(function(c){ return c.indexOf(r.toLowerCase()) >= 0 || r.toLowerCase().indexOf(c) >= 0; }); });
+          var miss = reqs.filter(function(r){ return hit.indexOf(r) < 0; });
+          var pct = Math.round(hit.length / reqs.length * 100);
+          var h = document.createElement('p'); h.className = 'muted';
+          h.textContent = '🎯 Match ' + pct + '% · ' + hit.length + '/' + reqs.length + ' ' + (document.documentElement.lang === 'en' ? 'requirements matched' : 'requisitos coinciden') + (miss.length ? ' · ' + (document.documentElement.lang === 'en' ? 'Missing: ' : 'Falta: ') + miss.join(', ') : '');
+          matchBox.appendChild(h);
+        } else if (snap) {
+          var h2 = document.createElement('p'); h2.className = 'muted';
+          h2.textContent = '🎯 ' + (snap.skills || []).join(', ');
+          matchBox.appendChild(h2);
+        }
+      } catch(e) {}
+      card.appendChild(matchBox);
       const viewBtn=document.createElement('button'); viewBtn.type='button'; viewBtn.className='btn btn-outline btn-small';
       viewBtn.textContent=t('cand_view_cv');
       viewBtn.addEventListener('click', async()=>{
