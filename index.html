@@ -3297,5 +3297,29 @@
     });
   });
   </script>
+
+  <script>
+  (function(){
+    function pct(){
+      var cv = null; try { cv = JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}'); } catch(e){}
+      var items = [
+        [cv && cv.name, 'Tu nombre'],
+        [cv && cv.title, 'Tu puesto objetivo'],
+        [cv && cv.skills, 'Tus habilidades'],
+        [cv && (cv.jobs||[]).length, 'Tu experiencia'],
+        [cv && cv.phone, 'Tu teléfono']
+      ];
+      var done = items.filter(function(i){ return !!i[0]; }).length;
+      var box = document.getElementById('profile-pct');
+      if (!box) return;
+      var p = Math.round(done/items.length*100);
+      var lang = localStorage.getItem('jobflow-lang') || 'es';
+      var missing = items.filter(function(i){ return !i[0]; }).map(function(i){ return i[1]; });
+      box.innerHTML = '<strong>' + p + '%</strong> ' + (lang==='en' ? 'profile complete' : 'de tu perfil completo') + (missing.length ? ' — ' + (lang==='en' ? 'missing: ' : 'te falta: ') + missing.join(', ') : ' ✅');
+    }
+    document.addEventListener('DOMContentLoaded', pct);
+    window.addEventListener('storage', pct);
+  })();
+  </script>
 </body>
 </html>
