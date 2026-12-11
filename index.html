@@ -3339,5 +3339,18 @@
     window.addEventListener('storage', pct);
   })();
   </script>
+
+  <script>
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    if (b.textContent.indexOf('Trabajo general') !== -1 || b.textContent.indexOf('General labor') !== -1) {
+      var inp = document.getElementById('job-search');
+      if (inp) { inp.value = 'general labor'; inp.dispatchEvent(new Event('input', {bubbles:true})); }
+      var jobs = document.getElementById('jobs');
+      if (jobs) jobs.scrollIntoView({behavior:'smooth'});
+    }
+  });
+  </script>
 </body>
 </html>
