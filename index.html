@@ -2486,7 +2486,7 @@
       var snap = { skills: String(prof.skills || "").split(/[,;\n]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 20),
         title: prof.title || "", expYears: (prof.jobs || []).length, availability: prof.availability || "" };
       var app = { id: newId(), position: job.title.slice(0, 80), company: job.company.slice(0, 80),
-        url: job.url || "", status: "applied",
+        url: job.url || "", status: "applied", jobId: job.supabaseId || null,
         notes: "[MATCH] " + JSON.stringify(snap) + " Aplicada en 1 toque desde Vacantes.", created: new Date().toISOString() };
       apps.unshift(app);
       saveApps(); renderApps(); cloudInsert(app);
@@ -3063,7 +3063,7 @@
     if (!sbClient || !sbUser || a.cloudId) { return; }
     sbClient.from("applications").insert({
       user_id: sbUser.id, position: a.position, company: a.company,
-      job_url: a.url || null, status: a.status, notes: a.notes || ""
+      job_url: a.url || null, status: a.status, notes: a.notes || "", job_id: a.jobId || null
     }).select("id").single().then(function (res) {
       if (!res.error && res.data) { a.cloudId = res.data.id; saveApps(); }
     });

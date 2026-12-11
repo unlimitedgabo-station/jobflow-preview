@@ -356,7 +356,9 @@
       let cvPath=null;
       try{const {data:files}=await client.storage.from('documents').list(currentUser.id+'/resume',{limit:1,sortBy:{column:'created_at',order:'desc'}});
         if(files&&files.length)cvPath=currentUser.id+'/resume/'+files[0].name;}catch(e){}
-      const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:applyStatus||'saved',cv_path:cvPath});
+      let prof=null; try{ prof=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}'); }catch(e){}
+      const snap=prof?('[MATCH] '+JSON.stringify({skills:String(prof.skills||'').split(/[,;\n]+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,20),title:prof.title||'',expYears:(prof.jobs||[]).length,availability:prof.availability||''})):'';
+      const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:applyStatus||'saved',cv_path:cvPath,notes:snap});
       if(error)throw error;
       status('job-search-status',applyStatus==='applied'?t('applied_cloud'):t('saved_cloud'));
       await loadApplications();
