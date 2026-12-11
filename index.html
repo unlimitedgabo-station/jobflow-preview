@@ -755,10 +755,10 @@
           var q = '';
           try { q = (document.getElementById('job-search')||{}).value || ''; } catch(e){}
           try {
-            var r = await fetch(cfg.url + '/rest/v1/saved_searches', {
+            var r = await fetch(cfg.url + '/rest/v1/alerts', {
               method: 'POST',
               headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: document.getElementById('alert-email').value.trim(), query: q || 'todas', created_at: new Date().toISOString() })
+              body: JSON.stringify({ email: document.getElementById('alert-email').value.trim(), query: q || 'todas' })
             });
             st.textContent = r.ok ? (lang==='en' ? '✅ Alerts on. We will email you when a matching opening appears.' : '✅ Alertas activadas. Te avisaremos por correo cuando salga una vacante así.') : (lang==='en' ? 'Could not save. Try again.' : 'No se pudo guardar. Inténtalo otra vez.');
             if (r.ok) f.reset();
@@ -910,19 +910,19 @@
         <p data-i18n="comp_intro">Las empresas que más contratan alrededor de Soledad y Salinas, incluyendo cannabis legal. Toca una para ver sus vacantes actuales.</p>
       </div>
       <div class="job-feed">
-<article class="card"><h3>🥬 Fresh Express</h3><p class="meta" data-i18n="co_fe">Salinas · ensaladas y empaque</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Fresh%20Express&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🥗 Taylor Farms</h3><p class="meta">Salinas · vegetales frescos</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Taylor%20Farms&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🍌 Dole Fresh Vegetables</h3><p class="meta">Salinas · agricultura</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Dole%20Fresh%20Vegetables&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🥬 Tanimura & Antle</h3><p class="meta" data-i18n="co_dole">Salinas · lechuga y vegetales</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Tanimura%20Antle&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🍓 Driscoll's</h3><p class="meta" data-i18n="co_dris">Watsonville · fresas y berries</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Driscoll%27s&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🥦 Andy Boy / D'Arrigo</h3><p class="meta">Salinas · vegetales</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=D%27Arrigo%20California&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🌿 Cannabis — dispensarios</h3><p class="meta">Salinas/Monterey · budtender, cultivo, recorte</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=cannabis%20dispensary&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3 data-i18n="co_cann2">🌿 Cannabis — cultivo y producción</h3><p class="meta" data-i18n="co_cann2d">Monterey County · invernadero y empaque</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=cannabis%20cultivation&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🏥 Natividad Medical Center</h3><p class="meta">Salinas · hospital</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Natividad%20Medical%20Center&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🔧 Talleres mecánicos</h3><p class="meta" data-i18n="co_mech">Salinas y Soledad · autos y maquinaria agrícola</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=mecanico+OR+mechanic&l=Salinas%2C+CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🌾 Fresh Harvest</h3><p class="meta" data-i18n="co_fh">Salinas · trabajo de campo y cosecha</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Fresh+Harvest&l=Salinas%2C+CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>📦 Amazon</h3><p class="meta" data-i18n="co_amazon">Almacén y entregas · aplica directo</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://auth.hiring.amazon.com/" data-i18n="comp_view">Ver vacantes ↗</a></article>
-<article class="card"><h3>🏥 Salinas Valley Health</h3><p class="meta">Salinas · hospital</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Salinas%20Valley%20Health&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a></article>
+<article class="card"><h3>🥬 Fresh Express</h3><p class="meta" data-i18n="co_fe">Salinas · ensaladas y empaque</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Fresh%20Express&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Fresh%20Express">Ver en JobFlow</button></article>
+<article class="card"><h3>🥗 Taylor Farms</h3><p class="meta">Salinas · vegetales frescos</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Taylor%20Farms&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Taylor%20Farms">Ver en JobFlow</button></article>
+<article class="card"><h3>🍌 Dole Fresh Vegetables</h3><p class="meta">Salinas · agricultura</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Dole%20Fresh%20Vegetables&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Dole%20Fresh%20Vegetables">Ver en JobFlow</button></article>
+<article class="card"><h3>🥬 Tanimura & Antle</h3><p class="meta" data-i18n="co_dole">Salinas · lechuga y vegetales</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Tanimura%20Antle&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Tanimura%20Antle">Ver en JobFlow</button></article>
+<article class="card"><h3>🍓 Driscoll's</h3><p class="meta" data-i18n="co_dris">Watsonville · fresas y berries</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Driscoll%27s&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Driscoll%27s">Ver en JobFlow</button></article>
+<article class="card"><h3>🥦 Andy Boy / D'Arrigo</h3><p class="meta">Salinas · vegetales</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=D%27Arrigo%20California&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="D%27Arrigo%20California">Ver en JobFlow</button></article>
+<article class="card"><h3>🌿 Cannabis — dispensarios</h3><p class="meta">Salinas/Monterey · budtender, cultivo, recorte</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=cannabis%20dispensary&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="cannabis%20dispensary">Ver en JobFlow</button></article>
+<article class="card"><h3 data-i18n="co_cann2">🌿 Cannabis — cultivo y producción</h3><p class="meta" data-i18n="co_cann2d">Monterey County · invernadero y empaque</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=cannabis%20cultivation&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="cannabis%20cultivation">Ver en JobFlow</button></article>
+<article class="card"><h3>🏥 Natividad Medical Center</h3><p class="meta">Salinas · hospital</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Natividad%20Medical%20Center&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Natividad%20Medical%20Center">Ver en JobFlow</button></article>
+<article class="card"><h3>🔧 Talleres mecánicos</h3><p class="meta" data-i18n="co_mech">Salinas y Soledad · autos y maquinaria agrícola</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=mecanico+OR+mechanic&l=Salinas%2C+CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="mecanico+OR+mechanic">Ver en JobFlow</button></article>
+<article class="card"><h3>🌾 Fresh Harvest</h3><p class="meta" data-i18n="co_fh">Salinas · trabajo de campo y cosecha</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Fresh+Harvest&l=Salinas%2C+CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Fresh+Harvest">Ver en JobFlow</button></article>
+<article class="card"><h3>📦 Amazon</h3><p class="meta" data-i18n="co_amazon">Almacén y entregas · aplica directo</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://auth.hiring.amazon.com/" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="">Ver en JobFlow</button></article>
+<article class="card"><h3>🏥 Salinas Valley Health</h3><p class="meta">Salinas · hospital</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://www.indeed.com/jobs?q=Salinas%20Valley%20Health&l=Salinas%2C%20CA" data-i18n="comp_view">Ver vacantes ↗</a> <button type="button" class="btn btn-outline btn-small" data-company="Salinas%20Valley%20Health">Ver en JobFlow</button></article>
       </div>
     </div>
   </section>
@@ -3284,6 +3284,18 @@
       }
     }).catch(function(){});
   })();
+  </script>
+
+  <script>
+  document.querySelectorAll('[data-company]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var q = decodeURIComponent(b.getAttribute('data-company') || '').replace(/\+/g, ' ');
+      var inp = document.getElementById('job-search');
+      if (inp) { inp.value = q; inp.dispatchEvent(new Event('input', {bubbles:true})); }
+      var jobs = document.getElementById('jobs');
+      if (jobs) jobs.scrollIntoView({behavior:'smooth'});
+    });
+  });
   </script>
 </body>
 </html>
