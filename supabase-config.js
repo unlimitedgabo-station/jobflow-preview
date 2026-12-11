@@ -4,7 +4,7 @@
 // En el repositorio se deja vacío: el despliegue reemplaza SOLO la línea
 // "window.JOBFLOW_SUPABASE = ..." con las variables de GitHub Actions
 // (SUPABASE_URL y SUPABASE_ANON_KEY).
-window.JOBFLOW_SUPABASE = { url: "https://xtkjczumrlrlcojjinzy.supabase.co", anonKey: "sb_publishable_Wu3IEsqosY3CTeybz-Jmfg_tmsjvX7g" };
+window.JOBFLOW_SUPABASE = { url: "https://hrlqpjkbgnbjzponbaef.supabase.co", anonKey: "sb_publishable_MCC0ilvTFb-FiIygsV7Dxg_HkvdTbTt" };
 
 // Si hay configuración válida, la deja lista para account.html e interview.html.
 // Si está vacía, no hace nada y se usa el formulario manual de account.html.
